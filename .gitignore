@@ -1,0 +1,9 @@
+PRODUCT.md
+DESIGN.md
+.impeccable/
+.claude/
+_*.html
+*.log
+Thumbs.db
+desktop.ini
+.DS_Store

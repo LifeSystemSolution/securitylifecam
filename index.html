@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es-PE" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SecurityLifeCam · Cotiza cámaras de seguridad frente al cliente</title>
+  <meta name="description" content="Cotizador para instaladores de cámaras de seguridad en Perú: mide cada cámara en metros y obtén materiales, mano de obra y total con IGV al instante.">
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e30613'/%3E%3Cpath d='M7 11h13l5 3.5v3L20 21H7z' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css?v=24">
+  <link rel="stylesheet" href="css/app.css?v=24">
+  <link rel="stylesheet" href="css/landing.css?v=24">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('slc-tema')||'light'}catch(e){}</script>
+</head>
+<body class="landing">
+  <header class="l-top">
+    <a class="marca" href="#" id="l-logo" aria-label="SecurityLifeCam, inicio"></a>
+    <nav class="l-nav" aria-label="Secciones">
+      <a href="#como">Cómo funciona</a>
+      <a href="#sistemas">WiFi, DVR o NVR</a>
+      <a href="#modulos">Qué incluye</a>
+      <a href="#demo">Probar demo</a>
+    </nav>
+    <button type="button" class="btn btn-ghost btn-icon btn-sm" id="btn-tema" aria-label="Cambiar tema"></button>
+    <a class="btn btn-line btn-sm" href="app.html?login=1">Iniciar sesión</a>
+    <a class="btn btn-dark btn-sm wsp-link" data-wsp href="#">Escríbenos</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-t">
+        <h1>Cotiza cámaras de seguridad <span>frente al cliente</span>, metro a metro.</h1>
+        <p class="lead">Eliges WiFi, DVR o NVR, escribes cuántos metros hay hasta cada cámara y SecurityLifeCam arma la lista de materiales, la mano de obra y el total con IGV. Cada línea dice por qué está ahí.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="app.html?demo=tecnico#/cotizar?sim=1">Probar como técnico</a>
+          <a class="btn btn-line btn-lg" href="app.html?demo=dueno">Entrar como dueña</a>
+        </div>
+        <p class="hero-nota">Demo gratuita con datos ficticios. Funciona en celular, tablet y PC.</p>
+      </div>
+
+      <div class="widget" id="widget" aria-label="Prueba el cotizador">
+        <div class="w-h">
+          <div class="seg w-sis" role="group" aria-label="Tipo de sistema">
+            <button type="button" data-wsis="wifi" aria-pressed="false">WiFi</button>
+            <button type="button" data-wsis="dvr" aria-pressed="true">DVR</button>
+            <button type="button" data-wsis="nvr" aria-pressed="false">NVR</button>
+          </div>
+          <span class="w-hint">Arrastra la cinta de cada cámara</span>
+        </div>
+        <ol class="w-cams" id="w-cams"></ol>
+        <div class="w-res" id="w-res"></div>
+      </div>
+    </section>
+
+    <section class="dolor" aria-labelledby="dolor-t">
+      <h2 id="dolor-t">"¿Y cuánto me sale?"</h2>
+      <p class="dolor-lead">Es la pregunta que llega en cada visita. Si respondes "te mando el precio mañana", el cliente sigue llamando a otros instaladores.</p>
+      <ul class="dolor-l">
+        <li><b>El cable se calcula a ojo.</b> Sumas tramos de memoria y luego falta media caja o sobra una entera.</li>
+        <li><b>Se olvidan las piezas chicas.</b> Baluns, conectores, cajas estancas, la caja para el cable sobrante. Al final las pones de tu bolsillo.</li>
+        <li><b>El cliente no entiende la diferencia.</b> Elige WiFi porque es más barato y nadie le dijo que si le roban la cámara, se lleva también la grabación.</li>
+      </ul>
+    </section>
+
+    <section class="como" id="como" aria-labelledby="como-t">
+      <h2 id="como-t">Así se cotiza en una visita</h2>
+      <ol class="pasos">
+        <li>
+          <div class="p-t"><span class="p-n num">1</span><h3>Elige el sistema y mide</h3><p>Por cada cámara: dónde va, si es interior o exterior y los metros hasta la base o el tomacorriente. La cinta te avisa si un tramo pasa el límite.</p></div>
+          <figure><img src="img/capturas/cotizar.png?v=24" alt="Pantalla de nueva cotización con cuatro cámaras y sus metros" width="1440" height="900" loading="lazy"></figure>
+        </li>
+        <li>
+          <div class="p-t"><span class="p-n num">2</span><h3>Revisa el porqué de cada línea</h3><p>"64 m medidos + 10 % de holgura = 71 m → 1 caja de 305 m". El total con IGV se actualiza mientras escribes.</p></div>
+          <figure><img src="img/capturas/resumen.png?v=24" alt="Detalle de materiales con la explicación del cálculo del cable" width="1440" height="900" loading="lazy"></figure>
+        </li>
+        <li>
+          <div class="p-t"><span class="p-n num">3</span><h3>Envía la cotización</h3><p>Documento listo para imprimir o mandar por WhatsApp, con los términos que corresponden al sistema que eligió el cliente.</p></div>
+          <figure><img src="img/capturas/documento.png?v=24" alt="Cotización lista para el cliente con totales e IGV" width="1440" height="900" loading="lazy"></figure>
+        </li>
+      </ol>
+    </section>
+
+    <section class="sistemas-l" id="sistemas" aria-labelledby="sis-t">
+      <h2 id="sis-t">WiFi, DVR o NVR: lo que el cliente debe saber</h2>
+      <p class="sec-lead">SecurityLifeCam pone estas diferencias en la cotización, para que el cliente elija sabiendo qué compra.</p>
+      <div class="tabla-sis" role="table" aria-label="Comparación de sistemas">
+        <div class="ts-r ts-h" role="row"><span role="columnheader"></span><span role="columnheader"><i id="ill-wifi"></i>WiFi</span><span role="columnheader"><i id="ill-dvr"></i>DVR</span><span role="columnheader"><i id="ill-nvr"></i>NVR</span></div>
+        <div class="ts-r" role="row"><b role="rowheader">Dónde se graba</b><span role="cell">En una memoria dentro de cada cámara</span><span role="cell">En una base con disco duro</span><span role="cell">En una base con disco duro</span></div>
+        <div class="ts-r" role="row"><b role="rowheader">Si roban o se malogra la cámara</b><span role="cell" class="mal">Se pierde la grabación</span><span role="cell">La grabación queda a salvo en la base</span><span role="cell">La grabación queda a salvo en la base</span></div>
+        <div class="ts-r" role="row"><b role="rowheader">Qué necesita</b><span role="cell">Tomacorriente a 2 m como máximo y buena señal WiFi</span><span role="cell">Un cable desde la base a cada cámara y una fuente de energía</span><span role="cell">Un cable de red por cámara; la energía va por el mismo cable</span></div>
+        <div class="ts-r" role="row"><b role="rowheader">Distancia máxima</b><span role="cell">Lo que alcance la señal WiFi</span><span role="cell">Hasta 200 m por tramo con balun</span><span role="cell">Hasta 90 m por tramo</span></div>
+        <div class="ts-r" role="row"><b role="rowheader">Ideal para</b><span role="cell">1 a 3 cámaras en interiores</span><span role="cell">Casas y bodegas: mejor precio</span><span role="cell">Más resolución y detección de personas</span></div>
+      </div>
+    </section>
+
+    <section class="modulos" id="modulos" aria-labelledby="mod-t">
+      <h2 id="mod-t">Qué incluye</h2>
+      <dl class="mod-l">
+        <div><dt>Cotizador por metros</dt><dd>WiFi, DVR y NVR con sus reglas: metros incluidos, holgura de cable, canaleta, límites por tramo, disco según los días de grabación.</dd></div>
+        <div><dt>Cotización para el cliente</dt><dd>Lista para imprimir o guardar en PDF, con IGV, validez, puntos de cámara, términos y espacio para la firma.</dd></div>
+        <div><dt>Seguimiento</dt><dd>Enviadas, aceptadas y perdidas. Te avisa a quién llamar cuando pasan 3 días sin respuesta.</dd></div>
+        <div><dt>Catálogo de precios</dt><dd>Tus costos, tu margen y el precio de venta. Marca los precios estimados para que los confirmes con tu proveedor.</dd></div>
+        <div><dt>Dos roles</dt><dd>El técnico cotiza y no ve costos ni ganancia. La dueña ve todo y cambia las reglas sin programar.</dd></div>
+        <div><dt>Reportes</dt><dd>Cotizado, vendido, tasa de cierre, ganancia y motivos de pérdida, con exportación a Excel.</dd></div>
+      </dl>
+    </section>
+
+    <section class="calc" aria-labelledby="calc-t">
+      <div class="calc-t">
+        <h2 id="calc-t">¿Cuánto se te va en piezas olvidadas?</h2>
+        <p>Una estimación con tus números. Cambia los valores.</p>
+      </div>
+      <div class="calc-box">
+        <label class="campo"><span>Cotizaciones aceptadas al mes</span><input type="number" inputmode="numeric" min="0" id="k-acep" value="12"></label>
+        <label class="campo"><span>Lo que se olvida cotizar por trabajo (S/)</span><input type="number" inputmode="decimal" min="0" id="k-olv" value="40"><small>Conectores, cajas, cable que faltó, una movilidad extra…</small></label>
+        <label class="campo"><span>Minutos para armar cada cotización hoy</span><input type="number" inputmode="numeric" min="0" id="k-min" value="45"></label>
+        <label class="campo"><span>Cotizaciones que haces al mes</span><input type="number" inputmode="numeric" min="0" id="k-cot" value="30"></label>
+        <div class="calc-out" id="k-out" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="demo" id="demo" aria-labelledby="demo-t">
+      <h2 id="demo-t">Pruébalo ahora</h2>
+      <div class="demo-roles">
+        <a class="demo-r" href="app.html?demo=tecnico#/cotizar?sim=1"><i id="ill-tec"></i><span><b>Técnico</b><span>Abre una visita de ejemplo con 4 cámaras y cotiza.</span></span></a>
+        <a class="demo-r" href="app.html?demo=dueno"><i id="ill-due"></i><span><b>Dueña</b><span>Ve lo que espera respuesta, los reportes, los precios y las reglas.</span></span></a>
+      </div>
+      <div class="simulado">
+        <h3>Qué es simulado en la demo</h3>
+        <p>La empresa, los clientes y las cotizaciones son ficticios. El envío por WhatsApp no sale del navegador. Los precios son de referencia de tiendas de Lima (noviembre 2026) y los marcados como estimados deben confirmarse con tu proveedor. Todo se guarda solo en este navegador.</p>
+      </div>
+    </section>
+
+    <section class="contacto" aria-labelledby="cont-t">
+      <h2 id="cont-t">¿Lo quieres para tu negocio de cámaras?</h2>
+      <p>Lo adaptamos a tus precios, tus reglas de instalación y tu marca.</p>
+      <a class="btn btn-primary btn-lg" data-wsp href="#">Escribir por WhatsApp</a>
+    </section>
+  </main>
+
+  <footer class="l-pie">
+    <span id="pie-logo"></span>
+    <span>Un producto de LifeSystem Solution · Lima, Perú</span>
+  </footer>
+
+  <script src="js/icons.js?v=24"></script>
+  <script src="js/motor.js?v=24"></script>
+  <script src="js/seed.js?v=24"></script>
+  <script src="js/ui.js?v=24"></script>
+  <script src="js/landing.js?v=24"></script>
+</body>
+</html>
