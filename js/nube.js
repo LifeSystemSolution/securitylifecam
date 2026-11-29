@@ -116,7 +116,8 @@
     const costos = dueno ? await q(cl => cl.from('costos').select('*').eq('empresa_id', empresaId)) : [];
     const cots = await q(cl => cl.from('cotizaciones').select('*').eq('empresa_id', empresaId).order('creado', { ascending: false }).limit(1000));
     const hist = dueno ? await q(cl => cl.from('historial').select('*').eq('empresa_id', empresaId).order('t', { ascending: false }).limit(300)) : [];
-    const movs = await q(cl => cl.from('movimientos').select('*').eq('empresa_id', empresaId).order('t', { ascending: false }).limit(5000));
+    // el stock es un extra: si falla, la empresa igual carga
+    const movs = await q(cl => cl.from('movimientos').select('*').eq('empresa_id', empresaId).order('t', { ascending: false }).limit(5000)).catch(e => { console.warn('Stock no disponible:', msg(e)); return []; });
     const e = emp[0];
     const costo = {};
     costos.forEach(x => { costo[x.cod] = Number(x.costo); });
