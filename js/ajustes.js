@@ -21,7 +21,9 @@
 
     el.innerHTML =
       '<p class="aviso-regla">' + icon('info') + '<span>Estas reglas son provisionales: las iremos definiendo juntos. Cada cambio se aplica al instante en las cotizaciones nuevas y queda en el historial.</span></p>' +
-      sec('Tu empresa', 'Sale en la cabecera de cada cotización.', '<div class="campos">' + tx('Nombre', 'empresa.nombre') + tx('RUC', 'empresa.ruc') + tx('Teléfono', 'empresa.telefono') + tx('Dirección', 'empresa.direccion') + '</div>') +
+      sec('Tu empresa', 'Sale en la cabecera de cada cotización y de la constancia de instalación.', '<div class="campos">' + tx('Nombre', 'empresa.nombre') + tx('RUC', 'empresa.ruc') + tx('Teléfono o WhatsApp', 'empresa.telefono') + tx('Dirección', 'empresa.direccion') + tx('Correo', 'empresa.correo') + '</div>' +
+        '<div class="logo-emp"><div class="logo-prev">' + (db.empresa.logo ? '<img src="' + esc(db.empresa.logo) + '" alt="Logo actual">' : SC.logo()) + '</div><div><b>Logo</b><span>PNG o JPG. Se ajusta solo; mejor si tiene fondo blanco o transparente.</span>' +
+        '<div class="fila"><label class="btn btn-line btn-sm">' + icon('download') + 'Subir logo<input type="file" accept="image/*" data-logo hidden></label>' + (db.empresa.logo ? '<button type="button" class="btn btn-ghost btn-sm" data-act="sin-logo">Quitar logo</button>' : '') + '</div></div></div>') +
       sec('Precios', 'El precio de venta de equipos y materiales es el costo más el margen. La mano de obra va sin margen.', '<div class="campos">' + n('Margen sobre equipos y materiales (%)', 'ajustes.margenPct', '', ' min="0" max="200"') + n('Validez de la cotización (días)', 'ajustes.validezDias', '', ' min="1" max="90"') + '</div>') +
       sec('Reglas WiFi', 'Cada cámara WiFi necesita un tomacorriente cerca y buena señal.', '<div class="campos">' +
         n('Metros que trae la cámara', 'ajustes.reglas.wifi.metrosIncluidos', 'Si el tomacorriente está más lejos, se compra la diferencia por metro.', ' min="0" step="0.5"') +
@@ -54,6 +56,14 @@
 
     el.addEventListener('change', e => {
       const t = e.target;
+      if (t.hasAttribute('data-logo')) {
+        const f = t.files && t.files[0];
+        if (!f) return;
+        SC.ui.reducirImagen(f, 480, 160, 'image/png').then(url => {
+          db.empresa.logo = url; SC.store.log('Cambió el logo de la empresa'); SC.store.save(); SC.ui.toast('Logo guardado'); SC.refrescar();
+        }, () => SC.ui.toast('No se pudo leer esa imagen. Prueba con un PNG o JPG.', 'error'));
+        return;
+      }
       if (t.dataset.term) {
         db.ajustes.terminos[t.dataset.term] = t.value.split('\n').map(s => s.trim()).filter(Boolean);
         SC.store.log('Editó los términos', t.dataset.term.toUpperCase()); SC.store.save(); SC.ui.toast('Términos guardados'); return;
@@ -77,6 +87,7 @@
       SC.ui.toast('Guardado');
     });
     el.addEventListener('click', e => {
+      if (e.target.closest('[data-act="sin-logo"]')) { db.empresa.logo = ''; SC.store.log('Quitó el logo de la empresa'); SC.store.save(); SC.refrescar(); return; }
       const q = e.target.closest('[data-quitar]');
       if (q) {
         const u = SC.store.usuario(q.dataset.quitar);

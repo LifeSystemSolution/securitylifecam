@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080">
+<title>¿WiFi, DVR o NVR? · Guía para elegir sus cámaras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Guía para el cliente: se exporta como imagen de 1080 px de ancho (img/sistemas-camaras.png) */
+  :root { --brand: #e30613; --ink: #0a0a0a; --ink2: #3f3f46; --ink3: #71717a; --line: #e4e4e7; --soft: #f6f6f7; --ok: #15803d; --warn: #b45309; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; }
+  body { width: 1080px; font: 400 21px/1.45 Inter, system-ui, sans-serif; color: var(--ink2); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, b.t { font-family: Manrope, Inter, sans-serif; color: var(--ink); letter-spacing: -0.02em; margin: 0; }
+  .top { background: var(--ink); color: #fff; padding: 52px 64px 48px; }
+  .marca { display: flex; align-items: center; gap: 14px; font: 700 22px Manrope, sans-serif; color: #d4d4d8; }
+  .marca svg { width: 44px; height: 44px; }
+  .top h1 { color: #fff; font-size: 64px; line-height: 1.02; margin: 30px 0 14px; letter-spacing: -0.035em; }
+  .top h1 em { font-style: normal; color: var(--brand); }
+  .top p { margin: 0; font-size: 23px; color: #a1a1aa; max-width: 880px; }
+
+  .resumen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 36px 64px 8px; }
+  .res { border: 2px solid var(--line); border-radius: 18px; padding: 22px 22px 20px; display: grid; gap: 6px; align-content: start; }
+  .res .ill { color: var(--ink); }
+  .res b.t { font-size: 34px; }
+  .res span { font-size: 18px; color: var(--ink3); line-height: 1.35; }
+  .res .para { font-size: 18px; color: var(--ink); font-weight: 600; margin-top: 6px; }
+  .res.rec { border-color: var(--brand); position: relative; }
+  .res.rec::after { content: 'El más pedido'; position: absolute; top: -14px; right: 16px; background: var(--brand); color: #fff; font: 700 14px Inter, sans-serif; padding: 5px 10px; border-radius: 999px; }
+
+  .sis { margin: 28px 64px 0; border-radius: 22px; background: var(--soft); padding: 34px 36px 32px; }
+  .sis-h { display: flex; align-items: center; gap: 18px; }
+  .sis-h .n { width: 54px; height: 54px; border-radius: 14px; background: var(--ink); color: #fff; display: grid; place-items: center; font: 800 28px Manrope, sans-serif; flex: none; }
+  .sis-h h2 { font-size: 40px; }
+  .sis-h small { display: block; font: 500 20px Inter, sans-serif; color: var(--ink3); letter-spacing: 0; margin-top: 2px; }
+  .como { margin: 18px 0 0; font-size: 21px; color: var(--ink2); }
+  .como b { color: var(--ink); }
+  .pc { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
+  .pc > div { background: #fff; border-radius: 14px; padding: 18px 20px; }
+  .pc h3 { font-size: 19px; display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .pc ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; font-size: 18.5px; line-height: 1.38; }
+  .pc li { padding-left: 26px; position: relative; }
+  .si h3 { color: var(--ok); } .si li::before { content: '✓'; position: absolute; left: 2px; color: var(--ok); font-weight: 700; }
+  .no h3 { color: var(--warn); } .no li::before { content: '!'; position: absolute; left: 7px; color: var(--warn); font-weight: 800; }
+  .cams { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 12px; margin-top: 20px; }
+  .cam { background: #fff; border-radius: 14px; padding: 16px 14px 14px; display: grid; gap: 4px; justify-items: start; align-content: start; }
+  .cam .ill { color: var(--ink); margin-bottom: 4px; }
+  .cam b { color: var(--ink); font-size: 18px; line-height: 1.25; }
+  .cam span { font-size: 15.5px; color: var(--ink3); line-height: 1.35; }
+  .cam .p { margin-top: 6px; font: 800 22px Manrope, sans-serif; color: var(--ink); }
+  .cam .p small { font: 500 14px Inter, sans-serif; color: var(--ink3); }
+  .ej { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: baseline; border-top: 2px dashed #d4d4d8; padding-top: 16px; font-size: 19px; }
+  .ej b { font: 800 30px Manrope, sans-serif; color: var(--brand); }
+  .ej .l { font-weight: 700; color: var(--ink); }
+  .mem { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .mem span { background: #fff; border-radius: 10px; padding: 8px 14px; font-size: 17px; color: var(--ink2); }
+  .mem span b { color: var(--ink); }
+
+  .formas { margin: 28px 64px 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .forma { border: 2px solid var(--line); border-radius: 16px; padding: 18px 18px 16px; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; align-items: center; }
+  .forma .ill { grid-row: span 2; color: var(--ink); }
+  .forma b { color: var(--ink); font: 700 21px Manrope, sans-serif; }
+  .forma span { font-size: 16px; color: var(--ink3); line-height: 1.35; }
+
+  table { margin: 28px 64px 0; width: calc(100% - 128px); border-collapse: collapse; font-size: 18px; }
+  th, td { padding: 13px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+  thead th { font: 800 22px Manrope, sans-serif; color: var(--ink); border-bottom: 3px solid var(--ink); }
+  tbody th { font-weight: 600; color: var(--ink3); width: 26%; font-size: 17px; }
+  td { color: var(--ink2); }
+  td.bien { color: var(--ok); font-weight: 600; }
+  td.ojo { color: var(--warn); font-weight: 600; }
+
+  .pie { margin: 30px 0 0; background: var(--ink); color: #a1a1aa; padding: 30px 64px 34px; font-size: 17px; display: grid; gap: 8px; }
+  .pie b { color: #fff; font: 800 26px Manrope, sans-serif; }
+</style>
+</head>
+<body>
+  <header class="top">
+    <div class="marca"><svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#e30613"/><path d="M7 11h13l5 3.5v3L20 21H7z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><circle cx="21" cy="16" r="1.6" fill="#fff"/><path d="M12 21v4M9 25h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><span id="empresa">LifeSystem Solution</span></div>
+    <h1>¿Qué sistema de cámaras <em>le conviene?</em></h1>
+    <p>Hay tres formas de instalar cámaras de seguridad. La diferencia está en <b style="color:#fff">dónde se guarda la grabación</b> y cuántas cámaras necesita. Elija una y le cotizamos al momento.</p>
+  </header>
+
+  <section class="resumen">
+    <div class="res"><span data-ill="wifi" data-s="56"></span><b class="t">WiFi</b><span>Graba dentro de cada cámara</span><span class="para">1 a 3 cámaras · casas y departamentos</span></div>
+    <div class="res rec"><span data-ill="dvr" data-s="56"></span><b class="t">DVR</b><span>Graba en una base con disco duro</span><span class="para">4 a 16 cámaras · casas, bodegas y negocios</span></div>
+    <div class="res"><span data-ill="nvr" data-s="56"></span><b class="t">NVR</b><span>Base IP: más nitidez, audio y detección</span><span class="para">Negocios, cocheras y empresas</span></div>
+  </section>
+
+  <!-- 1. WiFi -->
+  <section class="sis">
+    <div class="sis-h"><span class="n">1</span><h2>Cámaras WiFi<small>Marca TP-Link Tapo · sin base, sin cable de video</small></h2></div>
+    <p class="como"><b>Cómo funciona:</b> cada cámara se conecta al WiFi de su casa y a un tomacorriente cercano. Lo grabado se guarda en una <b>memoria microSD dentro de la cámara</b>, y usted la ve desde su celular con la app Tapo.</p>
+    <div class="pc">
+      <div class="si"><h3>Ventajas</h3><ul><li>Instalación rápida y limpia, casi sin cables</li><li>Habla y escucha desde el celular</li><li>Las giratorias se mueven desde la app</li><li>La opción más económica para pocas cámaras</li></ul></div>
+      <div class="no"><h3>Tenga en cuenta</h3><ul><li>Si roban o rompen la cámara, <b>se pierde lo grabado</b></li><li>Si se cae el WiFi, deja de grabar y de verse</li><li>Necesita un tomacorriente a unos 2 m</li><li>Con más de 3 cámaras conviene un DVR</li></ul></div>
+    </div>
+    <div class="cams" style="--n:3">
+      <div class="cam"><span data-ill="wifi" data-s="52"></span><b>Tapo C220</b><span>Interior · giratoria 360° · 2K (4MP) · sigue el movimiento</span><span class="p">S/ 169 <small>la cámara</small></span></div>
+      <div class="cam"><span data-ill="tubo" data-s="52"></span><b>Tapo C320WS</b><span>Exterior · fija · 2K (4MP) · visión nocturna a color · resiste lluvia</span><span class="p">S/ 231 <small>la cámara</small></span></div>
+      <div class="cam"><span data-ill="wifi" data-s="52"></span><b>Tapo C510W</b><span>Exterior · giratoria 360° · 2K (3MP) · resiste lluvia</span><span class="p">S/ 219 <small>la cámara</small></span></div>
+    </div>
+    <div class="mem"><span>Memoria por cámara:</span><span><b>64 GB</b> ≈ 6 días</span><span><b>128 GB</b> ≈ 12 días</span><span><b>256 GB</b> ≈ 25 días</span></div>
+    <div class="ej"><span class="l">Ejemplo instalado:</span><span>2 cámaras (1 adentro + 1 afuera) con memoria · desde <b>S/ 672</b></span></div>
+  </section>
+
+  <!-- 2. DVR -->
+  <section class="sis">
+    <div class="sis-h"><span class="n">2</span><h2>Sistema DVR<small>Marca Hikvision · cámaras analógicas (Turbo HD)</small></h2></div>
+    <p class="como"><b>Cómo funciona:</b> todas las cámaras se conectan con cable a una <b>base (DVR) con disco duro</b>, que se esconde en un lugar seguro. La base graba todo el día y usted ve todas las cámaras en el celular o en un televisor.</p>
+    <div class="pc">
+      <div class="si"><h3>Ventajas</h3><ul><li>Si roban una cámara, <b>lo grabado queda en la base</b></li><li>El mejor precio por cámara</li><li>No depende del WiFi para grabar</li><li>Graba de 2 semanas a varios meses según el disco</li></ul></div>
+      <div class="no"><h3>Tenga en cuenta</h3><ul><li>Va cable de la base a cada cámara (con canaleta)</li><li>La mayoría de cámaras no graba audio</li><li>Hasta 200 m de cable por cámara</li></ul></div>
+    </div>
+    <div class="cams">
+      <div class="cam"><span data-ill="domo" data-s="52"></span><b>Hikvision 2MP domo</b><span>Interior · Full HD 1080p · va en el techo</span><span class="p">S/ 91</span></div>
+      <div class="cam"><span data-ill="bala" data-s="52"></span><b>Hikvision 2MP tubo</b><span>Exterior · Full HD 1080p · va en la pared</span><span class="p">S/ 110</span></div>
+      <div class="cam"><span data-ill="domo" data-s="52"></span><b>Hikvision 5MP domo</b><span>Interior · 3K · más detalle</span><span class="p">S/ 169</span></div>
+      <div class="cam"><span data-ill="bala" data-s="52"></span><b>Hikvision 5MP tubo</b><span>Exterior · 3K · más detalle</span><span class="p">S/ 234</span></div>
+    </div>
+    <div class="ej"><span class="l">Ejemplo instalado:</span><span>4 cámaras 2MP + 1 mes de grabación · desde <b>S/ 2,077</b></span><span>8 cámaras · desde <b>S/ 3,513</b></span></div>
+  </section>
+
+  <!-- 3. NVR -->
+  <section class="sis">
+    <div class="sis-h"><span class="n">3</span><h2>Sistema NVR<small>Marca Hikvision · cámaras IP</small></h2></div>
+    <p class="como"><b>Cómo funciona:</b> igual que el DVR, todo se graba en una <b>base con disco duro</b>, pero las cámaras son digitales (IP): un solo cable de red les da imagen y energía (PoE). Se ve más nítido y puede grabar sonido.</p>
+    <div class="pc">
+      <div class="si"><h3>Ventajas</h3><ul><li>Imagen más nítida: rostros y placas con más detalle</li><li>Graba audio (modelos con micrófono)</li><li>Detecta personas y vehículos, y avisa al celular</li><li>Lo grabado queda seguro en la base</li></ul></div>
+      <div class="no"><h3>Tenga en cuenta</h3><ul><li>Cuesta más que el DVR</li><li>Hasta 90 m de cable por cámara</li><li>Va cable de la base a cada cámara</li></ul></div>
+    </div>
+    <div class="cams">
+      <div class="cam"><span data-ill="domo" data-s="52"></span><b>IP 2MP domo</b><span>Interior · Full HD · con micrófono</span><span class="p">S/ 249</span></div>
+      <div class="cam"><span data-ill="bala" data-s="52"></span><b>IP 2MP tubo</b><span>Exterior · Full HD · con micrófono</span><span class="p">S/ 249</span></div>
+      <div class="cam"><span data-ill="domo" data-s="52"></span><b>IP 4MP domo</b><span>Interior · 2K · más detalle</span><span class="p">S/ 340</span></div>
+      <div class="cam"><span data-ill="bala" data-s="52"></span><b>IP 4MP tubo</b><span>Exterior · 2K · más detalle</span><span class="p">S/ 325</span></div>
+    </div>
+    <div class="ej"><span class="l">Ejemplo instalado:</span><span>4 cámaras 2MP + 1 mes · desde <b>S/ 2,929</b></span><span>4 cámaras 4MP · desde <b>S/ 3,358</b></span></div>
+  </section>
+
+  <section class="formas">
+    <div class="forma"><span data-ill="domo" data-s="56"></span><b>Domo</b><span>Para adentro. Va en el techo y es discreta.</span></div>
+    <div class="forma"><span data-ill="bala" data-s="56"></span><b>Tubo</b><span>Para afuera. Va en la pared y resiste sol y lluvia.</span></div>
+    <div class="forma"><span data-ill="wifi" data-s="56"></span><b>Giratoria</b><span>Se mueve desde el celular y cubre 360°.</span></div>
+  </section>
+
+  <table>
+    <thead><tr><th></th><th>WiFi</th><th>DVR</th><th>NVR</th></tr></thead>
+    <tbody>
+      <tr><th>Dónde se guarda</th><td>En cada cámara</td><td>En una base con disco</td><td>En una base con disco</td></tr>
+      <tr><th>Si roban una cámara</th><td class="ojo">Se pierde lo grabado</td><td class="bien">La grabación queda a salvo</td><td class="bien">La grabación queda a salvo</td></tr>
+      <tr><th>Cuántas cámaras</th><td>1 a 3</td><td>4 a 16</td><td>4 a 16</td></tr>
+      <tr><th>Calidad de imagen</th><td>Buena (2K)</td><td>Buena a muy buena</td><td class="bien">La más nítida</td></tr>
+      <tr><th>Audio</th><td class="bien">Sí, habla y escucha</td><td>Casi nunca</td><td class="bien">Sí, con micrófono</td></tr>
+      <tr><th>Necesita</th><td>WiFi y tomacorriente</td><td>Cable a cada cámara</td><td>Cable de red a cada cámara</td></tr>
+      <tr><th>Precio</th><td class="bien">El más bajo</td><td class="bien">Mejor precio por cámara</td><td>El más alto</td></tr>
+    </tbody>
+  </table>
+
+  <footer class="pie">
+    <b>Le cotizamos al momento, sin compromiso.</b>
+    <span>Precios referenciales en soles con IGV. Los ejemplos incluyen equipos, cable, canaleta, instalación y configuración en su celular. El precio final depende de los metros de cable, la altura y la cantidad de cámaras. Todas las instalaciones tienen garantía.</span>
+  </footer>
+
+  <script src="js/icons.js"></script>
+  <script>
+    document.querySelectorAll('[data-ill]').forEach(function (el) { el.outerHTML = SC.illus(el.dataset.ill, Number(el.dataset.s)); });
+    document.querySelectorAll('svg.ill .ac, svg.ill .ac-f').forEach(function (n) { n.setAttribute(n.classList.contains('ac-f') ? 'fill' : 'stroke', '#e30613'); if (n.classList.contains('ac-f')) n.setAttribute('stroke', 'none'); });
+    var q = new URLSearchParams(location.search).get('empresa');
+    if (q) document.getElementById('empresa').textContent = q;
+  </script>
+</body>
+</html>

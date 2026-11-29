@@ -73,9 +73,10 @@
       '<button type="button" class="btn btn-ghost" data-act="duplicar">' + icon('copy') + '<span>Duplicar</span></button>' +
       '</div></div>' +
       (dueno ? '<div class="interno no-print">' + icon('lock') + '<div><b>Solo tú ves esto</b><span>Costo ' + soles(t.costo) + ' · Ganancia ' + soles(t.ganancia) + (t.total ? ' (' + Math.round(t.ganancia / t.total * 100) + ' %)' : '') + ' · Cotizó ' + esc(tec ? SC.ui.nombreCorto(tec.nombre) : '') + '</span></div></div>' : '') +
+      '<div data-cot="' + esc(c.id) + '">' + SC.operacion.panelDoc(c) + '</div>' +
 
       '<article class="hoja" id="hoja">' +
-      '<header class="h-cab"><div class="h-emp">' + SC.logo() + '<div><b>' + esc(emp.nombre) + '</b><span>RUC ' + esc(emp.ruc) + '</span><span>' + esc(emp.direccion) + ' · ' + esc(emp.telefono) + '</span></div></div>' +
+      '<header class="h-cab">' + cabEmpresa(emp) +
       '<div class="h-num"><b class="num">Cotización ' + esc(c.num) + '</b><span>' + SC.ui.fechaLarga(c.creado) + '</span><span>Válida hasta el ' + SC.ui.fechaLarga(vence) + '</span></div></header>' +
       '<section class="h-cli"><div><span>Cliente</span><b>' + esc(c.cliente.nombre) + '</b>' + (c.cliente.contacto ? '<span>Atención: ' + esc(c.cliente.contacto) + '</span>' : '') + '</div>' +
       '<div><span>Lugar de instalación</span><b>' + esc([c.cliente.direccion, c.cliente.distrito].filter(Boolean).join(', ') || 'Por confirmar') + '</b>' + (c.cliente.telefono ? '<span>Celular ' + esc(c.cliente.telefono) + '</span>' : '') + '</div></section>' +
@@ -94,6 +95,7 @@
       '<footer class="h-firma"><div><span>' + esc(tec ? tec.nombre : '') + '</span><small>' + esc(tec ? tec.cargo : '') + ' · ' + esc(emp.nombre) + '</small></div><div><span>Acepto la cotización</span><small>Nombre, DNI y firma del cliente</small></div></footer>' +
       '</article>';
 
+    SC.operacion.enlazar(el);
     el.addEventListener('click', e => {
       const b = e.target.closest('[data-act]');
       if (!b) return;
@@ -133,6 +135,13 @@
       (c.sistema === 'wifi' ? '• Importante: la grabación queda en la memoria de cada cámara.\n' : '• La grabación queda guardada en una sola base con disco duro.\n') +
       'Válida por ' + SC.store.db.ajustes.validezDias + ' días. ¿Le parece si coordinamos la instalación?';
   }
+  /* Cabecera con el logo y los datos de la empresa (Ajustes → Tu empresa) */
+  function cabEmpresa(emp) {
+    const linea = [emp.direccion, emp.telefono, emp.correo].filter(Boolean).join(' · ');
+    return '<div class="h-emp">' + (emp.logo ? '<img class="h-logo" src="' + esc(emp.logo) + '" alt="Logo de ' + esc(emp.nombre) + '">' : SC.logo()) +
+      '<div><b>' + esc(emp.nombre) + '</b>' + (emp.ruc ? '<span>RUC ' + esc(emp.ruc) + '</span>' : '') + (linea ? '<span>' + esc(linea) + '</span>' : '') + '</div></div>';
+  }
+
   /* ===== PDF de la cotización (html2pdf se carga solo cuando se necesita) ===== */
   const PDF_LIB = 'https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js';
   let cargaLib = null;
@@ -148,9 +157,13 @@
   }
   const nombrePDF = c => 'Cotizacion ' + c.num + ' - ' + String(c.cliente.nombre || 'cliente').replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 40) + '.pdf';
   async function hacerPDF(c) {
-    const h2p = await libPDF();
     const hoja = document.getElementById('hoja');
     if (!hoja) throw new Error('Abre la cotización para crear el PDF.');
+    return pdfDe(hoja, nombrePDF(c));
+  }
+  /* Cualquier hoja (.hoja) que esté en la página → archivo PDF A4. También la usa la constancia de instalación. */
+  async function pdfDe(hoja, nombre) {
+    const h2p = await libPDF();
     // copia fuera de pantalla con el diseño de escritorio, para que el PDF salga igual desde el celular
     const caja = document.createElement('div');
     caja.className = 'pdf-caja';
@@ -177,7 +190,7 @@
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
         pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.h-tb', '.h-firma', '.h-tot', '.h-sis'] }
       }).from(copia).outputPdf('blob');
-      return new File([blob], nombrePDF(c), { type: 'application/pdf' });
+      return new File([blob], nombre, { type: 'application/pdf' });
     } finally { caja.remove(); }
   }
   function descargar(file) {
@@ -243,5 +256,6 @@
   SC.vistas.cotizaciones = { titulo: 'Cotizaciones', menu: 'Cotizaciones', corto: 'Historial', icono: 'file', render: lista,
     badge: () => SC.store.db.cotizaciones.filter(c => c.estado === 'enviada' && SC.ui.dias(c.creado) >= 3).length };
   SC.vistas.doc = { titulo: 'Cotización', padre: 'cotizaciones', icono: 'file', render: doc };
-  SC.cotizaciones = { fila, mensaje, hacerPDF };
+  SC.cotizaciones = { fila, mensaje, hacerPDF, cabEmpresa };
+  SC.pdf = { de: pdfDe, descargar, telWsp, esMovil: () => { try { return matchMedia('(pointer: coarse)').matches && !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.pdf', { type: 'application/pdf' })] })); } catch (e) { return false; } } };
 })();

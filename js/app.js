@@ -5,8 +5,8 @@
   const esc = SC.ui.esc, icon = SC.icon;
 
   const ROLES = {
-    tecnico: { usuario: 'U1', etiqueta: 'Técnico', nav: ['cotizar', 'cotizaciones', 'catalogo'], extra: ['doc'], inicio: 'cotizar' },
-    dueno: { usuario: 'U2', etiqueta: 'Dueña', nav: ['inicio', 'cotizar', 'cotizaciones', 'catalogo', 'reportes', 'ajustes'], extra: ['doc'], inicio: 'inicio' }
+    tecnico: { usuario: 'U1', etiqueta: 'Técnico', nav: ['cotizar', 'cotizaciones', 'instalaciones', 'catalogo'], extra: ['doc'], inicio: 'cotizar' },
+    dueno: { usuario: 'U2', etiqueta: 'Dueña', nav: ['inicio', 'cotizar', 'cotizaciones', 'instalaciones', 'clientes', 'materiales', 'catalogo', 'reportes', 'ajustes'], extra: ['doc'], inicio: 'inicio' }
   };
   SC.ROLES = ROLES;
 

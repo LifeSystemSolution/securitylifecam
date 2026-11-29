@@ -80,7 +80,7 @@
       (editando ? '<p class="editando">' + icon('edit') + 'Estás editando <b>' + esc(editando.num) + '</b> · ' + esc(editando.cliente.nombre) + ' <button type="button" class="btn btn-ghost btn-sm" data-act="soltar">Hacer una nueva</button></p>' : '') +
       '<div class="cot">' +
       '<div class="cot-main">' +
-      '<section class="paso" aria-labelledby="p-sis"><h2 id="p-sis">' + paso(1) + 'Tipo de sistema</h2><div class="sistemas" role="radiogroup" aria-labelledby="p-sis">' + sistemas + '</div>' + nota + calidad + '</section>' +
+      '<section class="paso" aria-labelledby="p-sis"><div class="paso-h"><h2 id="p-sis">' + paso(1) + 'Tipo de sistema</h2><a class="btn btn-ghost btn-sm" href="img/sistemas-camaras.png" target="_blank" rel="noopener">' + icon('eye') + 'Mostrar al cliente: ¿WiFi, DVR o NVR?</a></div><div class="sistemas" role="radiogroup" aria-labelledby="p-sis">' + sistemas + '</div>' + nota + calidad + '</section>' +
 
       '<section class="paso" aria-labelledby="p-cli"><h2 id="p-cli">' + paso(2) + 'Cliente</h2><div class="campos">' +
       campo('Nombre o negocio', '<input name="c-nombre" data-cli="nombre" autocomplete="off" value="' + esc(b.cliente.nombre) + '" placeholder="Ej.: Bodega San Martín">', '', 'err-nombre') +

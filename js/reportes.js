@@ -18,6 +18,13 @@
     acep.forEach(c => { const t = SC.motor.calcular(c, db).t; costo += t.costo; vendido += t.total; });
     const ganancia = vendido - costo;
     const ticket = cs.length ? sum(cs) / cs.length : 0;
+    const O = SC.operacion;
+    const enRangoT = t => rango === 0 ? SC.ui.esHoy(t) : SC.ui.dias(t) < rango;
+    const pagosR = [].concat(...db.cotizaciones.map(c => c.pagos || [])).filter(p => enRangoT(p.t));
+    const cobrado = pagosR.reduce((a, p) => a + (Number(p.monto) || 0), 0);
+    const porCobrar = O.porCobrar().reduce((a, c) => a + O.saldo(c), 0);
+    const instR = db.cotizaciones.filter(c => O.estadoInst(c) === 'hecha' && enRangoT(c.instalacion.hecha));
+    const porInstalar = db.cotizaciones.filter(c => ['programada', 'sin-programar'].includes(O.estadoInst(c))).length;
 
     const chips = [[0, 'Hoy'], [7, '7 días'], [30, '30 días']].map(r => '<button type="button" class="chip' + (rango === r[0] ? ' on' : '') + '" data-r="' + r[0] + '" aria-pressed="' + (rango === r[0]) + '">' + r[1] + '</button>').join('');
 
@@ -46,6 +53,12 @@
         kpi('Tasa de cierre', tasa + ' %', plural(acep.length, 'aceptada') + ' de ' + plural(cerradas, 'cerrada')) +
         kpi('Ganancia estimada', soles(ganancia, 0), 'Vendido ' + soles(vendido, 0) + ' − costo ' + soles(costo, 0)) +
         '</div>' +
+        '<div class="kpis">' +
+        kpi('Cobrado', soles(cobrado, 0), plural(pagosR.length, 'pago') + ' recibidos en el rango') +
+        kpi('Por cobrar', soles(porCobrar, 0), 'Saldo de todas las ventas aceptadas') +
+        kpi('Instalaciones', instR.length, 'terminadas en el rango') +
+        kpi('Por instalar', porInstalar, 'ventas aceptadas sin terminar') +
+        '</div>' +
         (rango !== 0 ? '<section class="sec caja caja-p"><div class="sec-h"><h2>Cotizado por día</h2><p>Soles con IGV</p></div>' + SC.ui.barras(dias, { alto: 150 }) + '</section>' : '') +
         '<div class="grid2">' +
         '<section class="sec caja caja-p"><div class="sec-h"><h2>Por tipo de sistema</h2></div>' + SC.ui.barras(porSis, { horizontal: true }) + '</section>' +
@@ -65,8 +78,8 @@
       const b = e.target.closest('[data-r]');
       if (b) { rango = Number(b.dataset.r); const n = el.cloneNode(false); el.replaceWith(n); render(n); return; }
       if (e.target.closest('[data-act="csv"]')) {
-        const filas = [['Número', 'Fecha', 'Cliente', 'Distrito', 'Sistema', 'Cámaras', 'Estado', 'Total S/ (con IGV)', 'Costo S/', 'Ganancia S/', 'Motivo']];
-        cs.forEach(c => { const t = SC.motor.calcular(c, db).t; filas.push([c.num, new Date(c.creado).toLocaleDateString('es-PE'), c.cliente.nombre, c.cliente.distrito, SC.motor.SISTEMAS[c.sistema].nombre, c.camaras.length, SC.ui.ESTADOS[c.estado].txt, t.total.toFixed(2), t.costo.toFixed(2), t.ganancia.toFixed(2), c.motivo || '']); });
+        const filas = [['Número', 'Fecha', 'Cliente', 'Celular', 'Distrito', 'Sistema', 'Cámaras', 'Estado', 'Total S/ (con IGV)', 'Costo S/', 'Ganancia S/', 'Pagado S/', 'Saldo S/', 'Instalada', 'Motivo']];
+        cs.forEach(c => { const t = SC.motor.calcular(c, db).t; filas.push([c.num, new Date(c.creado).toLocaleDateString('es-PE'), c.cliente.nombre, c.cliente.telefono || '', c.cliente.distrito, SC.motor.SISTEMAS[c.sistema].nombre, c.camaras.length, SC.ui.ESTADOS[c.estado].txt, t.total.toFixed(2), t.costo.toFixed(2), t.ganancia.toFixed(2), O.pagado(c).toFixed(2), c.estado === 'aceptada' ? O.saldo(c).toFixed(2) : '', c.instalacion && c.instalacion.hecha ? new Date(c.instalacion.hecha).toLocaleDateString('es-PE') : '', c.motivo || '']); });
         SC.ui.csv('cotizaciones-' + (rango === 0 ? 'hoy' : rango + '-dias') + '.csv', filas);
         SC.ui.toast('Se descargó el archivo para Excel');
       }

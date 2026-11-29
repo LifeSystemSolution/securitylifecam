@@ -148,5 +148,28 @@
     document.body.appendChild(a); a.click(); a.remove();
   }
 
-  SC.ui = { esc, plural, unidad, hora, fecha, fechaLarga, cuando, dias, soles, num, esHoy, nombreCorto, iniciales, avatar, estado, sistemaTag, cinta, toast, panel, cerrarPanel, modal, vacio, barras, csv, ESTADOS };
+  /* Imagen del usuario (logo o foto) → data URL más chica, para guardarla en la base sin ocupar mucho */
+  function reducirImagen(file, maxW, maxH, tipo, calidad) {
+    return new Promise((ok, mal) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, maxW / img.width, maxH / img.height);
+        const cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(img.width * k)); cv.height = Math.max(1, Math.round(img.height * k));
+        const g = cv.getContext('2d');
+        if (tipo === 'image/jpeg') { g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); }
+        g.drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url);
+        ok(cv.toDataURL(tipo || 'image/jpeg', calidad || 0.7));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); mal(new Error('imagen')); };
+      img.src = url;
+    });
+  }
+  // fecha para inputs type=date (hora local) y de vuelta
+  const fechaInput = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const deFechaInput = (s, hora) => { const [y, m, d] = String(s).split('-').map(Number); const [hh, mm] = String(hora || '09:00').split(':').map(Number); return new Date(y, m - 1, d, hh || 0, mm || 0).getTime(); };
+
+  SC.ui = { reducirImagen, fechaInput, deFechaInput, esc, plural, unidad, hora, fecha, fechaLarga, cuando, dias, soles, num, esHoy, nombreCorto, iniciales, avatar, estado, sistemaTag, cinta, toast, panel, cerrarPanel, modal, vacio, barras, csv, ESTADOS };
 })();

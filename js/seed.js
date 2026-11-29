@@ -33,9 +33,6 @@
     ['WIFI-C220', 'Cámara WiFi', 'WiFi', 'Tapo C220 4MP 2K · Giratoria 360° interior', 'TP-Link Tapo', 'und', 135, 0, { mp: 4, forma: 'giratoria', ref: 'C220', uso: 'interior' }],
     ['WIFI-C320', 'Cámara WiFi', 'WiFi', 'Tapo C320WS 4MP 2K · Fija exterior', 'TP-Link Tapo', 'und', 185, 1, { mp: 4, forma: 'tubo', ref: 'C320WS', uso: 'exterior' }],
     ['WIFI-T510', 'Cámara WiFi', 'WiFi', 'Tapo C510W 2K · Giratoria 360° interior y exterior', 'TP-Link Tapo', 'und', 175, 0, { mp: 3, forma: 'giratoria', ref: 'C510W', uso: 'ambos' }],
-    ['WIFI-02', 'Cámara WiFi', 'WiFi', 'Ezviz H6C Pro 2K · Giratoria 360° interior', 'Ezviz', 'und', 95, 0, { mp: 3, forma: 'giratoria', ref: 'H6C Pro', uso: 'interior', oculto: true }],
-    ['WIFI-03', 'Cámara WiFi', 'WiFi', 'Ezviz H3C 2MP 1080p · Fija exterior', 'Ezviz', 'und', 128, 0, { mp: 2, forma: 'tubo', ref: 'H3C', uso: 'exterior', oculto: true }],
-    ['WIFI-05', 'Cámara WiFi', 'WiFi', 'Imou Bullet 3 3MP · Tubo exterior', 'Imou', 'und', 226, 0, { mp: 3, forma: 'tubo', ref: 'Bullet 3', uso: 'exterior', oculto: true }],
     ['SD-064', 'Almacenamiento', 'WiFi', 'Memoria microSD 64 GB · videovigilancia', 'Kingston / Hiksemi', 'und', 40, 1, { gb: 64 }],
     ['SD-128', 'Almacenamiento', 'WiFi', 'Memoria microSD 128 GB · videovigilancia', 'Kingston / Hiksemi', 'und', 65, 1, { gb: 128 }],
     ['SD-256', 'Almacenamiento', 'WiFi', 'Memoria microSD 256 GB · videovigilancia', 'Kingston / Hiksemi', 'und', 120, 1, { gb: 256 }],
@@ -234,7 +231,53 @@
         lista.push(cot);
       }
     }
+    // dos clientes antiguos (hace ~6 meses) para que se vean los mantenimientos por ofrecer
+    [[196, 'Ferretería El Progreso', 'Wilmer Condori Ticona', 'Comas'], [188, 'Gladys Salazar Rojas', '', 'Surco']].forEach((v, k) => {
+      const t = hoy.getTime() - v[0] * 864e5 + 11 * 36e5;
+      const sistema = k ? 'wifi' : 'dvr';
+      lista.unshift({
+        id: 'qa' + k, num: '', creado: t, actualizado: t, tecnico: 'U1', estado: 'aceptada', cerrado: t + 864e5,
+        cliente: { nombre: v[1], contacto: v[2], telefono: '9' + ent(10, 99) + ' ' + ent(100, 999) + ' ' + ent(100, 999), distrito: v[3], direccion: pick(CALLES) + ' ' + ent(100, 2900) },
+        sistema, resolucion: k ? 3 : 2, memoria: 'SD-064', diasGrabacion: 30, descuentoPct: 0, notas: '',
+        camaras: (k ? ['Sala', 'Puerta principal'] : ['Mostrador', 'Almacén', 'Fachada', 'Cochera']).map((nom, i) => { const lugar = /Puerta|Fachada|Cochera/.test(nom) ? 'exterior' : 'interior'; return { id: 'c' + i, nombre: nom, lugar, metros: k ? 2 : ent(10, 25), senal: 'buena', altura: false, modelo: SC.motor.modeloPorDefecto(sistema, lugar, db.ajustes.reglas, k ? 3 : 2) }; }),
+        instalacion: { fecha: t + 3 * 864e5, hecha: t + 3 * 864e5, tecnico: 'U1', nota: '' }
+      });
+    });
     lista.forEach((c, i) => { c.num = 'COT-' + String(i + 1).padStart(4, '0'); c.total = SC.motor.calcular(c, db).t.total; });
+
+    // después de vender: instalación y pagos según cuánto hace que se aceptó
+    const r2 = SC.motor.r2;
+    lista.filter(c => c.estado === 'aceptada').forEach(c => {
+      const desde = (hoy.getTime() - c.cerrado) / 864e5;
+      if (!c.instalacion) {
+        if (desde > 9) c.instalacion = { fecha: c.cerrado + 2 * 864e5, hecha: Math.min(c.cerrado + 2 * 864e5, Date.now() - 36e5), tecnico: 'U1', nota: '' };
+        else if (r() < .75) c.instalacion = { fecha: hoy.getTime() + ent(0, 5) * 864e5 + ent(9, 16) * 36e5, tecnico: 'U1', nota: r() < .3 ? 'Llevar escalera de 6 m' : '' };
+      }
+      c.pagos = [{ id: c.id + 'p1', t: c.cerrado, monto: r2(c.total / 2), medio: pick(['Yape', 'Efectivo', 'Transferencia', 'Plin']), nota: 'Adelanto 50 %', usuario: 'Rocío Paredes Salazar' }];
+      if (c.instalacion && c.instalacion.hecha && r() < .8) c.pagos.push({ id: c.id + 'p2', t: c.instalacion.hecha, monto: r2(c.total - r2(c.total / 2)), medio: pick(['Yape', 'Efectivo', 'Transferencia']), nota: 'Saldo', usuario: 'Kevin Huamán Rojas' });
+    });
+
+    // stock: compras iniciales y lo que se usó en cada instalación terminada
+    const t0 = hoy.getTime() - 32 * 864e5;
+    db.movimientos = [['CAM-A2D', 14], ['CAM-A2T', 14], ['CAM-A5D', 4], ['CAM-A5T', 4], ['CAM-I2D', 6], ['CAM-I2T', 6], ['CAM-I4D', 4], ['CAM-I4T', 4], ['DVR-04', 3], ['DVR-08', 2], ['DVR-04H', 1], ['NVR-04P', 2], ['NVR-08P', 1],
+      ['WIFI-C220', 6], ['WIFI-C320', 4], ['WIFI-T510', 2], ['SD-064', 8], ['SD-128', 4], ['HDD-1', 4], ['HDD-2', 3], ['HDD-4', 1], ['CAB-M', 915], ['CAB-W1', 50], ['CAN-02', 160], ['CAN-07', 60],
+      ['CON-01', 100], ['CON-02', 100], ['CON-03', 30], ['CON-04', 30], ['ENE-02', 6], ['CAB-06', 5], ['ACC-01', 25], ['ACC-03', 120], ['ACC-04', 10], ['ACC-10', 25], ['ACC-09', 2]]
+      .map((x, i) => ({ id: 'm0' + i, t: t0, cod: x[0], cant: x[1], motivo: 'Compra inicial', cot: '', usuario: 'Rocío Paredes Salazar' }));
+    const usado = {};
+    lista.filter(c => c.instalacion && c.instalacion.hecha && c.instalacion.hecha > t0).forEach(c => {
+      SC.motor.calcular(c, db).lineas.filter(l => l.grupo === 'equipos' || l.grupo === 'materiales').forEach((l, i) => {
+        usado[l.cod] = (usado[l.cod] || 0) + l.cant;
+        db.movimientos.push({ id: c.id + 'm' + i, t: c.instalacion.hecha, cod: l.cod, cant: -l.cant, motivo: 'Instalación ' + c.num + ' · ' + c.cliente.nombre, cot: c.id, usuario: 'Kevin Huamán Rojas' });
+      });
+    });
+    // la compra inicial alcanza para lo usado y deja algo en stock (nunca queda en negativo)
+    Object.keys(usado).forEach(cod => {
+      const m = db.movimientos.find(x => x.cod === cod && x.motivo === 'Compra inicial');
+      const minimo = Math.ceil(usado[cod]) + (/^(CAB|CAN)/.test(cod) ? ent(20, 60) : ent(0, 3));
+      if (m) m.cant = Math.max(m.cant, minimo);
+      else db.movimientos.push({ id: 'm1' + cod, t: t0, cod, cant: minimo, motivo: 'Compra inicial', cot: '', usuario: 'Rocío Paredes Salazar' });
+    });
+    db.movimientos.sort((a, b) => b.t - a.t);
     db.contador = lista.length;
     db.cotizaciones = lista.reverse();
     db.historial = [

@@ -116,18 +116,20 @@
     const costos = dueno ? await q(cl => cl.from('costos').select('*').eq('empresa_id', empresaId)) : [];
     const cots = await q(cl => cl.from('cotizaciones').select('*').eq('empresa_id', empresaId).order('creado', { ascending: false }).limit(1000));
     const hist = dueno ? await q(cl => cl.from('historial').select('*').eq('empresa_id', empresaId).order('t', { ascending: false }).limit(300)) : [];
+    const movs = await q(cl => cl.from('movimientos').select('*').eq('empresa_id', empresaId).order('t', { ascending: false }).limit(5000));
     const e = emp[0];
     const costo = {};
     costos.forEach(x => { costo[x.cod] = Number(x.costo); });
     const ajustes = e.ajustes && e.ajustes.reglas ? e.ajustes : SC.ajustesBase();
     const db = {
       modo: 'nube',
-      empresa: { nombre: e.nombre, ruc: e.ruc, telefono: e.telefono, direccion: e.direccion, correo: e.correo, codigo: e.codigo_invitacion },
+      empresa: { nombre: e.nombre, ruc: e.ruc, telefono: e.telefono, direccion: e.direccion, correo: e.correo, logo: e.logo || '', codigo: e.codigo_invitacion },
       usuarios: miembros.map(m => ({ id: m.user_id, nombre: m.nombre, cargo: m.cargo, rol: m.rol })),
       catalogo: cat.map(r => Object.assign({ cod: r.cod, cat: r.cat, sis: r.sis, desc: r.descr, marca: r.marca, und: r.und, precio: Number(r.precio), est: r.est }, r.extra || {}, dueno && costo[r.cod] != null ? { costo: costo[r.cod] } : {})),
       ajustes,
       cotizaciones: cots.map(r => Object.assign({}, r.datos, { id: r.id, num: r.num, estado: r.estado, total: Number(r.total), tecnico: r.tecnico, creado: Date.parse(r.creado), actualizado: Date.parse(r.actualizado) })),
       historial: hist.map(h => ({ t: Date.parse(h.t), usuario: h.usuario, accion: h.accion, detalle: h.detalle, s: 1 })),
+      movimientos: movs.map(m => ({ id: m.id, t: Date.parse(m.t), cod: m.cod, cant: Number(m.cant), motivo: m.motivo, cot: m.cot_id || '', usuario: m.usuario, s: 1 })),
       borrador: leerBorrador(),
       contador: 0
     };
@@ -178,7 +180,7 @@
       const emp = JSON.stringify([db.empresa, db.ajustes]);
       if (emp !== snap.emp) {
         const E = db.empresa;
-        await q(cl => cl.from('empresas').update({ nombre: E.nombre, ruc: E.ruc, telefono: E.telefono, direccion: E.direccion, correo: E.correo || '', ajustes: db.ajustes }).eq('id', empresaId));
+        await q(cl => cl.from('empresas').update({ nombre: E.nombre, ruc: E.ruc, telefono: E.telefono, direccion: E.direccion, correo: E.correo || '', logo: E.logo || '', ajustes: db.ajustes }).eq('id', empresaId));
         snap.emp = emp;
       }
       // 3. Costos y precios de venta (el precio depende del costo y del margen)
@@ -193,7 +195,16 @@
       db.catalogo.forEach(i => { snap.cat[i.cod] = JSON.stringify([i.costo, i.precio, i.est]); });
     }
 
-    // 4. Historial nuevo
+    // 4. Movimientos de materiales nuevos (compras y lo usado en cada instalación) y los que el dueño borró
+    const movNuevos = (db.movimientos || []).filter(m => !m.s);
+    if (movNuevos.length) {
+      await q(cl => cl.from('movimientos').insert(movNuevos.map(m => ({ id: m.id, empresa_id: empresaId, t: new Date(m.t).toISOString(), cod: m.cod, cant: m.cant, motivo: m.motivo || '', cot_id: m.cot || null, usuario: m.usuario || '' }))));
+      movNuevos.forEach(m => { m.s = 1; });
+    }
+    const borrar = db.movBorrados || [];
+    if (borrar.length && dueno) { await q(cl => cl.from('movimientos').delete().in('id', borrar)); db.movBorrados = []; }
+
+    // 5. Historial nuevo
     const nuevos = db.historial.filter(h => !h.s);
     if (nuevos.length) {
       await q(cl => cl.from('historial').insert(nuevos.slice().reverse().map(h => ({ empresa_id: empresaId, t: new Date(h.t).toISOString(), usuario: h.usuario, accion: h.accion, detalle: h.detalle || '' }))));
