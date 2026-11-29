@@ -90,7 +90,14 @@
     const cl = await c();
     usuario = await sesionActual();
     if (!usuario) return { estado: 'sin-sesion' };
-    const mie = await q(cl => cl.from('miembros').select('*').eq('user_id', usuario.id));
+    let mie = await q(cl => cl.from('miembros').select('*').eq('user_id', usuario.id));
+    // Justo después de iniciar sesión, la primera consulta puede llegar antes de que el permiso esté listo
+    // y volver vacía. Se pregunta otra vez antes de concluir que el usuario no tiene empresa.
+    for (const espera of [500, 1500]) {
+      if (mie.length) break;
+      await new Promise(r => setTimeout(r, espera));
+      mie = await q(cl => cl.from('miembros').select('*').eq('user_id', usuario.id));
+    }
     if (!mie.length) return { estado: 'sin-empresa', usuario };
     miembro = mie[0];
     empresaId = miembro.empresa_id;

@@ -220,7 +220,10 @@
       if (falta) { err.textContent = falta; err.hidden = false; return; }
       const btn = f.querySelector('[type=submit]'); btn.disabled = true;
       try { await unirOCrear(d); await arrancarNube(); }
-      catch (ex) { err.textContent = SC.nube.traducir(ex); err.hidden = false; btn.disabled = false; }
+      catch (ex) {
+        // la cuenta ya tiene empresa: no hay nada que crear, solo entrar
+        if (/ya pertenece a una empresa/i.test(SC.nube.traducir(ex))) { await arrancarNube(); return; }
+        err.textContent = SC.nube.traducir(ex); err.hidden = false; btn.disabled = false; }
     };
   }
 
