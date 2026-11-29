@@ -39,7 +39,8 @@
     }, 0);
     const necesita = gbDia * dias / USABLE; // TB
     const discos = R.grabacion.discos.map(item).filter(Boolean);
-    const sirven = discos.filter(d => d.tb >= necesita).sort((a, b) => a.costo - b.costo);
+    // el disco más chico que alcanza (1 TB, 2 TB, 3 TB…); si hay dos del mismo tamaño, el más barato
+    const sirven = discos.filter(d => d.tb >= necesita).sort((a, b) => a.tb - b.tb || (a.costo ?? a.precio) - (b.costo ?? b.precio));
     const disco = sirven[0] || discos.slice().sort((a, b) => b.tb - a.tb)[0];
     const diasDisco = disco && gbDia ? Math.floor(disco.tb * USABLE / gbDia) : 0;
     const detalle = Object.keys(porMP).map(mp => plural(porMP[mp], 'cámara') + ' ' + mp + 'MP').join(' + ');

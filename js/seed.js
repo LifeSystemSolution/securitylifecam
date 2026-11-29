@@ -41,7 +41,8 @@
     ['SD-256', 'Almacenamiento', 'WiFi', 'Memoria microSD 256 GB · videovigilancia', 'Kingston / Hiksemi', 'und', 120, 1, { gb: 256 }],
     ['HDD-1', 'Almacenamiento', 'DVR/NVR', 'Disco duro WD Purple 1 TB · videovigilancia', 'Western Digital', 'und', 303.4, 0, { tb: 1, ref: 'WD11PURZ' }],
     ['HDD-2', 'Almacenamiento', 'DVR/NVR', 'Disco duro WD Purple 2 TB · videovigilancia', 'Western Digital', 'und', 293.57, 0, { tb: 2, ref: 'WD23PURZ' }],
-    ['HDD-4', 'Almacenamiento', 'DVR/NVR', 'Disco duro WD Purple 4 TB · videovigilancia', 'Western Digital', 'und', 1010, 0, { tb: 4, ref: 'WD43PURZ' }],
+    ['HDD-3', 'Almacenamiento', 'DVR/NVR', 'Disco duro WD Purple 3 TB · videovigilancia', 'Western Digital', 'und', 420, 1, { tb: 3, ref: 'WD33PURZ' }],
+    ['HDD-4','Almacenamiento', 'DVR/NVR', 'Disco duro WD Purple 4 TB · videovigilancia', 'Western Digital', 'und', 1010, 0, { tb: 4, ref: 'WD43PURZ' }],
     ['HDD-6', 'Almacenamiento', 'DVR/NVR', 'Disco duro WD Purple 6 TB · videovigilancia', 'Western Digital', 'und', 1350, 1, { tb: 6, ref: 'WD64PURZ' }],
     ['HDD-8', 'Almacenamiento', 'DVR/NVR', 'Disco duro WD Purple 8 TB · videovigilancia', 'Western Digital', 'und', 1750, 1, { tb: 8, ref: 'WD85PURZ' }],
     ['CAB-M', 'Cable', 'DVR/NVR', 'Cable UTP Cat6 por metro', 'Xtech', 'm', 0.7, 0, { ref: 'XTC-226 (caja 305 m a S/ 206.50)' }],
@@ -133,7 +134,7 @@
         cajas: { interior: 'ACC-10', exterior: 'ACC-01' },
         cableado: { holguraPct: 10, cableCod: 'CAB-M', canaletaPct: 100, canaletaCod: 'CAN-02', limiteNVR: 90, limiteDVR: 200 },
         // GB por día de una cámara grabando 24 h con compresión H.265 (aprox.)
-        grabacion: { diasDefecto: 30, opcionesDias: [15, 30, 60, 90], gbDiaMP: { 2: 10, 4: 18, 5: 22, 8: 35 }, discos: ['HDD-1', 'HDD-2', 'HDD-4', 'HDD-6', 'HDD-8'] },
+        grabacion: { diasDefecto: 30, opcionesDias: [15, 30, 60, 90], gbDiaMP: { 2: 10, 4: 18, 5: 22, 8: 35 }, discos: ['HDD-1', 'HDD-2', 'HDD-3', 'HDD-4', 'HDD-6', 'HDD-8'] },
         mano: { wifi: 'MO-03', dvr: 'MO-01', nvr: 'MO-02', config: 'MO-04', altura: 'MO-07', movilidad: 'MO-09', cobrarMovilidad: true }
       },
       terminos: JSON.parse(JSON.stringify(TERMINOS))
