@@ -102,14 +102,20 @@
     miembro = mie[0];
     empresaId = miembro.empresa_id;
     const dueno = miembro.rol === 'dueno';
-    const [emp, miembros, cat, costos, cots, hist] = await Promise.all([
-      q(cl => cl.from('empresas').select('*').eq('id', empresaId)),
-      q(cl => cl.from('miembros').select('*')),
-      q(cl => cl.from('catalogo').select('*')),
-      dueno ? q(cl => cl.from('costos').select('*')) : Promise.resolve([]),
-      q(cl => cl.from('cotizaciones').select('*').order('creado', { ascending: false }).limit(1000)),
-      dueno ? q(cl => cl.from('historial').select('*').order('t', { ascending: false }).limit(300)) : Promise.resolve([])
-    ]);
+    // De una en una: varias a la vez renovaban el permiso al mismo tiempo y alguna volvía vacía
+    const emp = await q(cl => cl.from('empresas').select('*').eq('id', empresaId));
+    if (!emp.length) throw new Error('No se pudo leer tu empresa. Recarga la página.');
+    const miembros = await q(cl => cl.from('miembros').select('*'));
+    let cat = await q(cl => cl.from('catalogo').select('*').eq('empresa_id', empresaId));
+    for (const espera of [500, 1500]) {
+      if (cat.length) break;
+      await new Promise(r => setTimeout(r, espera));
+      cat = await q(cl => cl.from('catalogo').select('*').eq('empresa_id', empresaId));
+    }
+    if (!cat.length) throw new Error('No llegó el catálogo de tu empresa. Revisa tu internet y pulsa Reintentar.');
+    const costos = dueno ? await q(cl => cl.from('costos').select('*').eq('empresa_id', empresaId)) : [];
+    const cots = await q(cl => cl.from('cotizaciones').select('*').eq('empresa_id', empresaId).order('creado', { ascending: false }).limit(1000));
+    const hist = dueno ? await q(cl => cl.from('historial').select('*').eq('empresa_id', empresaId).order('t', { ascending: false }).limit(300)) : [];
     const e = emp[0];
     const costo = {};
     costos.forEach(x => { costo[x.cod] = Number(x.costo); });
