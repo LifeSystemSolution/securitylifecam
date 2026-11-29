@@ -557,6 +557,22 @@ details[open] > summary .l-desc { color: var(--ink); }
   .lista-h > .btn, .lista-h > .muted { flex-basis: 100%; }
 }
 
+/* PDF: copia de la hoja fuera de pantalla, siempre con el diseño de escritorio (A4 a 794 px) */
+.pdf-caja { position: fixed; left: -10000px; top: 0; width: 794px; background: #fff; }
+.hoja.pdf { width: 794px; max-width: none; margin: 0; border: 0; border-radius: 0; box-shadow: none; padding: 34px 40px; font-size: 13px; gap: 18px; }
+.hoja.pdf .h-cab { flex-direction: row; }
+.hoja.pdf .h-num { text-align: right; }
+.hoja.pdf .h-cli { grid-template-columns: 1fr 1fr; gap: 18px; }
+.hoja.pdf .h-puntos ol { columns: 2; }
+.hoja.pdf .h-tabla td:first-child { width: 82px; white-space: nowrap; }
+.hoja.pdf .h-tabla th:nth-child(3), .hoja.pdf .h-tabla td:nth-child(3) { display: table-cell; }
+.hoja.pdf .h-tot dl { width: auto; min-width: 280px; }
+.hoja.pdf .h-firma { grid-template-columns: 1fr 1fr; gap: 48px; }
+/* el generador de PDF deja huecos con las variantes tipográficas (cifras tabulares, ligaduras) */
+.hoja.pdf, .hoja.pdf * { font-variant-numeric: normal !important; font-feature-settings: normal !important; font-variant-ligatures: none !important; }
+.hoja.pdf .h-tabla tr, .hoja.pdf .h-tb, .hoja.pdf .h-firma, .hoja.pdf .h-tot { break-inside: avoid; }
+.wsp-tel { margin: 10px 0 0; }
+
 /* Impresión: solo la hoja */
 @media print {
   @page { margin: 12mm; }

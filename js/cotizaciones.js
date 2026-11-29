@@ -66,7 +66,8 @@
       '<span class="doc-est">' + SC.ui.estado(c.estado) + (c.motivo ? '<small>' + esc(c.motivo) + '</small>' : '') + '</span>' +
       '<div class="doc-btns">' +
       '<button type="button" class="btn btn-primary" data-act="wsp">' + icon('whatsapp') + (c.estado === 'borrador' ? 'Enviar por WhatsApp' : 'Reenviar') + '</button>' +
-      '<button type="button" class="btn btn-line" data-act="imprimir">' + icon('print') + '<span>Imprimir o PDF</span></button>' +
+      '<button type="button" class="btn btn-line" data-act="pdf">' + icon('file') + '<span>Descargar PDF</span></button>' +
+      '<button type="button" class="btn btn-line hide-m" data-act="imprimir">' + icon('print') + '<span>Imprimir</span></button>' +
       '<a class="btn btn-line" href="#/cotizar?id=' + c.id + '">' + icon('edit') + '<span>Editar</span></a>' +
       (cerrable ? '<button type="button" class="btn btn-ok" data-act="aceptar">' + icon('check') + '<span>Aceptada</span></button><button type="button" class="btn btn-ghost" data-act="perder">' + icon('x') + '<span>Perdida</span></button>' : '<button type="button" class="btn btn-ghost" data-act="reabrir">Volver a pendiente</button>') +
       '<button type="button" class="btn btn-ghost" data-act="duplicar">' + icon('copy') + '<span>Duplicar</span></button>' +
@@ -98,6 +99,7 @@
       if (!b) return;
       const a = b.dataset.act;
       if (a === 'imprimir') window.print();
+      if (a === 'pdf') descargarPDF(c, b);
       if (a === 'wsp') whatsapp(c, t);
       if (a === 'aceptar') { cambiar(c, 'aceptada'); }
       if (a === 'perder') perder(c);
@@ -131,25 +133,115 @@
       (c.sistema === 'wifi' ? '• Importante: la grabación queda en la memoria de cada cámara.\n' : '• La grabación queda guardada en una sola base con disco duro.\n') +
       'Válida por ' + SC.store.db.ajustes.validezDias + ' días. ¿Le parece si coordinamos la instalación?';
   }
+  /* ===== PDF de la cotización (html2pdf se carga solo cuando se necesita) ===== */
+  const PDF_LIB = 'https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js';
+  let cargaLib = null;
+  function libPDF() {
+    if (window.html2pdf) return Promise.resolve(window.html2pdf);
+    return cargaLib || (cargaLib = new Promise((ok, mal) => {
+      const s = document.createElement('script');
+      s.src = PDF_LIB;
+      s.onload = () => ok(window.html2pdf);
+      s.onerror = () => { cargaLib = null; s.remove(); mal(new Error('No se pudo cargar el generador de PDF. Revisa tu internet.')); };
+      document.head.appendChild(s);
+    }));
+  }
+  const nombrePDF = c => 'Cotizacion ' + c.num + ' - ' + String(c.cliente.nombre || 'cliente').replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 40) + '.pdf';
+  async function hacerPDF(c) {
+    const h2p = await libPDF();
+    const hoja = document.getElementById('hoja');
+    if (!hoja) throw new Error('Abre la cotización para crear el PDF.');
+    // copia fuera de pantalla con el diseño de escritorio, para que el PDF salga igual desde el celular
+    const caja = document.createElement('div');
+    caja.className = 'pdf-caja';
+    const copia = hoja.cloneNode(true);
+    copia.removeAttribute('id');
+    // los SVG necesitan ancho y alto explícitos para salir en el PDF (si no, el logo queda en blanco)
+    const svgs = hoja.querySelectorAll('svg'), svgsCopia = copia.querySelectorAll('svg');
+    svgs.forEach((s, i) => { const r = s.getBoundingClientRect(), k = svgsCopia[i]; if (k && r.width) { k.setAttribute('width', r.width); k.setAttribute('height', r.height); k.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); } });
+    copia.classList.add('pdf');
+    // el generador no entiende colores con var(--x) dentro de los SVG (el logo salía en blanco)
+    const raiz = getComputedStyle(document.documentElement);
+    copia.querySelectorAll('[fill*="var("], [stroke*="var("]').forEach(n => ['fill', 'stroke'].forEach(a => {
+      const v = n.getAttribute(a);
+      if (v && v.includes('var(')) n.setAttribute(a, v.replace(/var\((--[\w-]+)\)/g, (m, k) => raiz.getPropertyValue(k).trim() || '#e30613'));
+    }));
+    caja.appendChild(copia);
+    document.body.appendChild(caja);
+    try {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const blob = await h2p().set({
+        margin: [8, 0, 10, 0],
+        image: { type: 'jpeg', quality: 0.95 },
+        html2canvas: { scale: 2, backgroundColor: '#ffffff' },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.h-tb', '.h-firma', '.h-tot', '.h-sis'] }
+      }).from(copia).outputPdf('blob');
+      return new File([blob], nombrePDF(c), { type: 'application/pdf' });
+    } finally { caja.remove(); }
+  }
+  function descargar(file) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file);
+    a.download = file.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  async function descargarPDF(c, btn) {
+    if (btn) { btn.disabled = true; btn.dataset.txt = btn.innerHTML; btn.innerHTML = 'Creando PDF…'; }
+    try { descargar(await hacerPDF(c)); SC.ui.toast('PDF descargado'); }
+    catch (e) { SC.ui.toast('No se pudo crear el PDF: ' + (e.message || e), 'error'); }
+    finally { if (btn) { btn.disabled = false; btn.innerHTML = btn.dataset.txt; } }
+  }
+  // 987 654 321 → 51987654321 (código de Perú si no lo tiene)
+  function telWsp(t) { let d = String(t || '').replace(/\D/g, ''); if (d.length === 9 && d[0] === '9') d = '51' + d; return d; }
+  function marcarEnviada(c) {
+    const era = c.estado;
+    if (era === 'borrador') c.estado = 'enviada';
+    c.enviado = Date.now();
+    SC.store.log('Envió por WhatsApp', c.num + ' · ' + c.cliente.nombre);
+    SC.store.save();
+    if (era === 'borrador') SC.refrescar();
+  }
+
+  /* WhatsApp: en el celular se comparte el PDF con el mensaje (menú de compartir del teléfono);
+     en la computadora se descarga el PDF y se abre WhatsApp con el mensaje listo. */
   function whatsapp(c, t) {
     const msg = mensaje(c, t);
-    SC.ui.modal('Enviar por WhatsApp', '<p class="muted">A ' + esc(c.cliente.telefono || 'el cliente (sin celular registrado)') + '. Se adjunta la cotización en PDF.</p><pre class="wsp">' + esc(msg) + '</pre><p class="sim">' + icon('info') + 'Envío simulado: en esta demo no se abre WhatsApp.</p>',
-      [['copiar', 'Copiar mensaje', 'btn-line'], ['ok', 'Enviar (simulado)', 'btn-primary']]).then(r => {
-      if (r.v === 'copiar') { (navigator.clipboard ? navigator.clipboard.writeText(msg) : Promise.reject()).then(() => SC.ui.toast('Mensaje copiado'), () => SC.ui.toast('No se pudo copiar. Selecciona el texto y cópialo.', 'error')); }
-      if (r.v === 'ok') {
-        const era = c.estado;
-        if (era === 'borrador') c.estado = 'enviada';
-        c.enviado = Date.now();
-        SC.store.log('Envió por WhatsApp (simulado)', c.num + ' · ' + c.cliente.nombre);
-        SC.store.save();
-        SC.ui.toast('Simulado: ' + c.num + ' enviada a ' + c.cliente.nombre, 'info');
-        if (era === 'borrador') SC.refrescar();
+    let pdf = null, err = null;
+    const prep = hacerPDF(c).then(f => { pdf = f; }, e => { err = e; }); // se prepara mientras se lee el mensaje
+    let movil = false;
+    // solo en celular o tablet (pantalla táctil): en Windows el menú de compartir no suele tener WhatsApp
+    try { movil = matchMedia('(pointer: coarse)').matches && !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.pdf', { type: 'application/pdf' })] })); } catch (e) { movil = false; }
+    const cuerpo = '<pre class="wsp">' + esc(msg) + '</pre>' + (movil
+      ? '<p class="muted wsp-tel">' + icon('info') + ' Se abrirá el menú de compartir: elige WhatsApp y el chat del cliente. Se envía el PDF con este mensaje.</p>'
+      : '<label class="campo wsp-tel"><span>Celular del cliente</span><input name="tel" type="tel" inputmode="tel" value="' + esc(c.cliente.telefono || '') + '" placeholder="9XX XXX XXX"></label>' +
+        '<p class="muted">' + icon('info') + ' Se descarga el PDF y se abre WhatsApp con el mensaje. Arrastra el PDF al chat para adjuntarlo.</p>');
+    SC.ui.modal('Enviar por WhatsApp', cuerpo, [['copiar', 'Copiar mensaje', 'btn-line'], ['ok', 'Enviar', 'btn-primary']]).then(async r => {
+      if (r.v === 'copiar') { (navigator.clipboard ? navigator.clipboard.writeText(msg) : Promise.reject()).then(() => SC.ui.toast('Mensaje copiado'), () => SC.ui.toast('No se pudo copiar. Selecciona el texto y cópialo.', 'error')); return; }
+      if (r.v !== 'ok') return;
+      if (movil) {
+        if (!pdf && !err) { SC.ui.toast('Preparando el PDF…', 'info'); await prep; }
+        if (!pdf) { SC.ui.toast('No se pudo crear el PDF: ' + ((err && err.message) || 'error') + ' Puedes copiar el mensaje.', 'error'); return; }
+        try { await navigator.share({ files: [pdf], text: msg, title: 'Cotización ' + c.num }); marcarEnviada(c); SC.ui.toast(c.num + ' compartida'); }
+        catch (e) {
+          if (e && e.name === 'AbortError') return; // el usuario cerró el menú
+          descargar(pdf); SC.ui.toast('No se pudo abrir el menú de compartir. Se descargó el PDF para que lo adjuntes en WhatsApp.', 'error');
+        }
+        return;
       }
+      // computadora: abrir WhatsApp primero (el navegador solo lo permite justo después del clic)
+      const tel = telWsp(r.data.get('tel'));
+      window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+      if (!pdf && !err) await prep;
+      if (pdf) { descargar(pdf); SC.ui.toast('PDF descargado: adjúntalo en el chat de WhatsApp'); }
+      else SC.ui.toast('Se abrió WhatsApp, pero no se pudo crear el PDF: ' + ((err && err.message) || 'error'), 'error');
+      marcarEnviada(c);
     });
   }
 
   SC.vistas.cotizaciones = { titulo: 'Cotizaciones', menu: 'Cotizaciones', corto: 'Historial', icono: 'file', render: lista,
     badge: () => SC.store.db.cotizaciones.filter(c => c.estado === 'enviada' && SC.ui.dias(c.creado) >= 3).length };
   SC.vistas.doc = { titulo: 'Cotización', padre: 'cotizaciones', icono: 'file', render: doc };
-  SC.cotizaciones = { fila, mensaje };
+  SC.cotizaciones = { fila, mensaje, hacerPDF };
 })();
