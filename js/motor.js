@@ -205,13 +205,14 @@
     const equipos = sum(['equipos']), materiales = sum(['materiales']), mano = sum(['mano']), extra = sum(['extras']);
     const subtotal = r2(equipos + materiales + mano + extra);
     const descPct = Math.min(100, Math.max(0, Number(cot.descuentoPct) || 0));
-    const descuento = r2(subtotal * descPct / 100);
+    // el descuento se hace solo sobre la mano de obra: los equipos y materiales mantienen su precio
+    const descuento = r2(mano * descPct / 100);
     const total = r2(subtotal - descuento);
     const valorVenta = r2(total / (1 + IGV));
     const igv = r2(total - valorVenta);
     const costo = r2(lineas.reduce((a, l) => a + l.costoTot, 0));
     const ganancia = r2(total - costo);
-    return { lineas, avisos, tramos, t: { equipos, materiales, mano, extras: extra, subtotal, descPct, descuento, total, valorVenta, igv, costo, ganancia } };
+    return { lineas, avisos, tramos, t: { equipos, materiales, mano, manoNeta: r2(mano - descuento), extras: extra, subtotal, descPct, descuento, total, valorVenta, igv, costo, ganancia } };
   }
 
   function textoDias(d) {

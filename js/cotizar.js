@@ -209,17 +209,19 @@
     const lineas = res.lineas.length ? grupos.map(g => {
       const ls = res.lineas.filter(l => l.grupo === g[0]);
       if (!ls.length) return '';
-      const sub = ls.reduce((a, l) => a + l.subtotal, 0);
+      const desc = g[0] === 'mano' && t.descuento ? t.descuento : 0;
+      const sub = ls.reduce((a, l) => a + l.subtotal, 0) - desc;
+      const lineaDesc = desc ? '<li class="l-descuento"><div><span class="l-cant num">' + num(t.descPct) + ' %</span><span class="l-desc">Descuento en mano de obra</span><span class="l-sub num">− ' + soles(desc) + '</span></div></li>' : '';
       return '<div class="grupo"><h3><span>' + g[1] + '</span><span class="num">' + soles(sub) + '</span></h3><ul class="lineas">' + ls.map(l =>
         '<li data-cod="' + esc(l.cod) + '"><details><summary><span class="l-cant num">' + num(l.cant) + ' <small>' + esc(SC.ui.unidad(l.und, l.cant)) + '</small></span><span class="l-desc">' + esc(l.desc) + '</span><span class="l-sub num">' + soles(l.subtotal) + '</span></summary>' +
-        '<div class="porque"><b>Por qué:</b><ul>' + l.porque.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul><span class="num">' + num(l.cant) + ' × ' + soles(l.precio) + '</span></div></details></li>').join('') + '</ul></div>';
+        '<div class="porque"><b>Por qué:</b><ul>' + l.porque.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul><span class="num">' + num(l.cant) + ' × ' + soles(l.precio) + '</span></div></details></li>').join('') + lineaDesc + '</ul></div>';
     }).join('') : SC.ui.vacio('ruler', 'Agrega una cámara', 'Escribe los metros de cada cámara y aquí aparecen los materiales.');
 
     box.innerHTML =
       '<div class="res-top"><span class="res-l">Total con IGV</span><span class="res-total num" aria-live="polite">' + soles(t.total) + '</span>' +
       '<span class="res-sub">' + plural(b.camaras.length, 'cámara') + ' · ' + M.SISTEMAS[b.sistema].nombre + ' · valor de venta ' + soles(t.valorVenta) + ' + IGV ' + soles(t.igv) + '</span></div>' +
       avisos + '<div class="res-lineas">' + lineas + '</div>' +
-      '<div class="res-desc"><label for="desc">Descuento</label><div class="desc-in"><input id="desc" type="number" inputmode="decimal" min="0" max="30" step="1" data-desc value="' + esc(b.descuentoPct || '') + '" placeholder="0"><span>%</span></div><span class="num">' + (t.descuento ? '− ' + soles(t.descuento) : '') + '</span></div>' +
+      '<div class="res-desc"><label for="desc">Descuento <small>sobre mano de obra</small></label><div class="desc-in"><input id="desc" type="number" inputmode="decimal" min="0" max="100" step="1" data-desc value="' + esc(b.descuentoPct || '') + '" placeholder="0"><span>%</span></div><span class="num">' + (t.descuento ? '− ' + soles(t.descuento) : '') + '</span></div>' +
       (dueno ? '<div class="interno">' + icon('lock') + '<div><b>Solo tú ves esto</b><span>Costo de equipos y materiales ' + soles(t.costo) + ' · Ganancia ' + soles(t.ganancia) + (t.total ? ' (' + Math.round(t.ganancia / t.total * 100) + ' %)' : '') + '</span></div></div>' : '') +
       '<div class="res-acc"><button type="button" class="btn btn-primary btn-lg" data-act="guardar">' + icon('file') + (b.id ? 'Guardar cambios' : 'Guardar y ver cotización') + '</button></div>';
 
@@ -296,7 +298,7 @@
       const t = e.target, B = b();
       if (t.dataset.cli) { B.cliente[t.dataset.cli] = t.value; if (t.dataset.cli === 'nombre') { const er = el.querySelector('#err-nombre'); er.hidden = true; t.removeAttribute('aria-invalid'); } guardarLuego(); return; }
       if (t.hasAttribute('data-notas')) { B.notas = t.value; guardarLuego(); return; }
-      if (t.hasAttribute('data-desc')) { B.descuentoPct = Math.min(30, Math.max(0, Number(t.value) || 0)); guardarLuego(); const pos = t.selectionStart; pintarResumen(el); const n = el.querySelector('[data-desc]'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) { } return; }
+      if (t.hasAttribute('data-desc')) { B.descuentoPct = Math.min(100, Math.max(0, Number(t.value) || 0)); guardarLuego(); const pos = t.selectionStart; pintarResumen(el); const n = el.querySelector('[data-desc]'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) { } return; }
       if (t.dataset.xf) {
         const X = B.extras[Number(t.closest('.ext').dataset.x)];
         if (t.dataset.xf === 'desc') X.desc = t.value;

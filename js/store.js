@@ -3,7 +3,7 @@
 (function () {
   const SC = (window.SC = window.SC || {});
   const KEY = 'slc-datos';
-  const SCHEMA = 15;
+  const SCHEMA = 16;
 
   function pad(n) { return String(n).padStart(2, '0'); }
   function diaISO(d) { d = d || new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }

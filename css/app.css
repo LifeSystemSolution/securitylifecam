@@ -281,6 +281,12 @@ details[open] > summary .l-desc { color: var(--ink); }
 .porque > span { color: var(--ink-3); }
 .res-desc { display: flex; align-items: center; gap: 12px; padding: 10px 20px; border-top: 1px solid var(--line); font-size: 14px; font-weight: 600; color: var(--ink); }
 .res-desc > .num { margin-left: auto; color: var(--brand-ink); }
+.res-desc label small { display: block; font-size: 12px; font-weight: 500; color: var(--ink-3); }
+.l-descuento > div { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 8px 0; font-size: 14px; border-bottom: 1px dashed var(--line); }
+.l-descuento .l-desc, .l-descuento .l-sub, .l-descuento .l-cant { color: var(--brand-ink); }
+.h-tabla tr.h-desc td { color: #b0050f; font-weight: 600; }
+.h-tabla tr.h-sub td { font-weight: 700; color: #0a0a0a; border-bottom-color: #d4d4d8; }
+.h-tot dd.desc { color: #b0050f; }
 .desc-in { display: flex; align-items: center; gap: 4px; }
 .desc-in input { width: 64px; min-height: 38px; padding: 6px 8px; text-align: right; }
 .desc-in span { color: var(--ink-3); }
