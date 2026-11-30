@@ -52,10 +52,9 @@
     const filas = grupos.map(g => {
       const ls = res.lineas.filter(l => l.grupo === g[0]);
       if (!ls.length) return '';
-      return '<tr class="g"><th colspan="4">' + g[1] + '</th></tr>' + ls.map(l => '<tr><td class="num">' + num(l.cant) + ' ' + esc(SC.ui.unidad(l.und, l.cant)) + '</td><td>' + esc(l.desc) + (refCliente(l.ref) ? '<small class="ref">Modelo ' + esc(refCliente(l.ref)) + '</small>' : '') + '</td><td class="num r">' + soles(l.precio) + '</td><td class="num r">' + soles(l.subtotal) + '</td></tr>').join('') +
-        // el descuento va dentro de la mano de obra, con su subtotal ya descontado
-        (g[0] === 'mano' && t.descuento ? '<tr class="h-desc"><td class="num">' + num(t.descPct) + ' %</td><td>Descuento en mano de obra</td><td class="num r"></td><td class="num r">− ' + soles(t.descuento) + '</td></tr>' +
-          '<tr class="h-sub"><td></td><td>Mano de obra con descuento</td><td></td><td class="num r">' + soles(t.manoNeta) + '</td></tr>' : '');
+      return '<tr class="g"><th colspan="4">' + g[1] + '</th></tr>' + ls.map(l => '<tr><td class="num">' + num(l.cant) + ' ' + esc(SC.ui.unidad(l.und, l.cant)) + '</td><td>' + esc(l.desc) + (refCliente(l.ref) ? '<small class="ref">Modelo ' + esc(refCliente(l.ref)) + '</small>' : '') + '</td><td class="num r">' + conAntes(l.precioLista, l.precio) + '</td><td class="num r">' + conAntes(l.subtotalLista, l.subtotal) + '</td></tr>').join('') +
+        // cada línea de mano de obra ya muestra su precio descontado; aquí solo el resumen del ahorro
+        (g[0] === 'mano' && t.descuento ? '<tr class="h-desc"><td class="num">−' + num(t.descPct) + ' %</td><td>Descuento en mano de obra · usted ahorra ' + soles(t.descuento) + '</td><td></td><td class="num r">' + soles(t.manoNeta) + '</td></tr>' : '');
     }).join('');
     const T = aj.terminos;
     const term = (T[c.sistema] || []).concat(T.generales || []);
@@ -90,7 +89,7 @@
 
       '<table class="h-tabla"><thead><tr><th>Cant.</th><th>Descripción</th><th class="r">P. unit.</th><th class="r">Importe</th></tr></thead><tbody>' + filas + '</tbody></table>' +
       '<div class="h-tot"><dl>' +
-      (t.descuento ? '<dt>Subtotal</dt><dd class="num">' + soles(t.subtotal) + '</dd><dt>Descuento ' + num(t.descPct) + ' % en mano de obra</dt><dd class="num desc">− ' + soles(t.descuento) + '</dd>' : '') +
+      (t.descuento ? '<dt>Subtotal sin descuento</dt><dd class="num">' + soles(t.subtotal) + '</dd><dt>Descuento ' + num(t.descPct) + ' % en mano de obra</dt><dd class="num desc">− ' + soles(t.descuento) + '</dd>' : '') +
       '<dt>Valor de venta</dt><dd class="num">' + soles(t.valorVenta) + '</dd><dt>IGV 18 %</dt><dd class="num">' + soles(t.igv) + '</dd>' +
       '<dt class="tt">Total</dt><dd class="tt num">' + soles(t.total) + '</dd></dl></div>' +
       (c.notas ? '<section class="h-notas"><h3>Notas</h3><p>' + esc(c.notas) + '</p></section>' : '') +
@@ -138,6 +137,9 @@
       (c.sistema === 'wifi' ? '• Importante: la grabación queda en la memoria de cada cámara.\n' : '• La grabación queda guardada en una sola base con disco duro.\n') +
       'Válida por ' + SC.store.db.ajustes.validezDias + ' días. ¿Le parece si coordinamos la instalación?';
   }
+  // precio con descuento: el de antes tachado y el nuevo debajo
+  const conAntes = (antes, ahora) => antes != null && antes !== ahora ? '<s class="antes">' + soles(antes) + '</s>' + soles(ahora) : soles(ahora);
+
   /* El cliente solo ve el código del modelo: lo que esté entre paréntesis (notas de compra, precios) es interno */
   const refCliente = r => String(r || '').replace(/\s*\([^)]*\)/g, '').replace(/S\/\s*[\d.,]+/g, '').trim();
 

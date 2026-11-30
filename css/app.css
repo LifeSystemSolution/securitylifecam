@@ -285,7 +285,10 @@ details[open] > summary .l-desc { color: var(--ink); }
 .l-descuento > div { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 8px 0; font-size: 14px; border-bottom: 1px dashed var(--line); }
 .l-descuento .l-desc, .l-descuento .l-sub, .l-descuento .l-cant { color: var(--brand-ink); }
 .h-tabla tr.h-desc td { color: #b0050f; font-weight: 600; }
-.h-tabla tr.h-sub td { font-weight: 700; color: #0a0a0a; border-bottom-color: #d4d4d8; }
+.h-tabla tr.h-desc td:last-child { color: #0a0a0a; font-weight: 700; }
+.h-tabla s.antes { display: block; font-size: 11.5px; color: #a1a1aa; font-weight: 400; }
+.lineas .l-sub s { display: block; font-size: 11.5px; font-weight: 500; color: var(--ink-3); text-align: right; }
+.l-descuento .l-sub { font-size: 13px; }
 .h-tot dd.desc { color: #b0050f; }
 .desc-in { display: flex; align-items: center; gap: 4px; }
 .desc-in input { width: 64px; min-height: 38px; padding: 6px 8px; text-align: right; }

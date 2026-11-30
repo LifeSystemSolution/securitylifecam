@@ -210,11 +210,11 @@
       const ls = res.lineas.filter(l => l.grupo === g[0]);
       if (!ls.length) return '';
       const desc = g[0] === 'mano' && t.descuento ? t.descuento : 0;
-      const sub = ls.reduce((a, l) => a + l.subtotal, 0) - desc;
-      const lineaDesc = desc ? '<li class="l-descuento"><div><span class="l-cant num">' + num(t.descPct) + ' %</span><span class="l-desc">Descuento en mano de obra</span><span class="l-sub num">− ' + soles(desc) + '</span></div></li>' : '';
+      const sub = ls.reduce((a, l) => a + l.subtotal, 0); // ya viene con el descuento
+      const lineaDesc = desc ? '<li class="l-descuento"><div><span class="l-cant num">−' + num(t.descPct) + ' %</span><span class="l-desc">Descuento aplicado a la mano de obra</span><span class="l-sub num">Ahorra ' + soles(desc) + '</span></div></li>' : '';
       return '<div class="grupo"><h3><span>' + g[1] + '</span><span class="num">' + soles(sub) + '</span></h3><ul class="lineas">' + ls.map(l =>
-        '<li data-cod="' + esc(l.cod) + '"><details><summary><span class="l-cant num">' + num(l.cant) + ' <small>' + esc(SC.ui.unidad(l.und, l.cant)) + '</small></span><span class="l-desc">' + esc(l.desc) + '</span><span class="l-sub num">' + soles(l.subtotal) + '</span></summary>' +
-        '<div class="porque"><b>Por qué:</b><ul>' + l.porque.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul><span class="num">' + num(l.cant) + ' × ' + soles(l.precio) + '</span></div></details></li>').join('') + lineaDesc + '</ul></div>';
+        '<li data-cod="' + esc(l.cod) + '"><details><summary><span class="l-cant num">' + num(l.cant) + ' <small>' + esc(SC.ui.unidad(l.und, l.cant)) + '</small></span><span class="l-desc">' + esc(l.desc) + '</span><span class="l-sub num">' + (l.subtotalLista != null ? '<s>' + soles(l.subtotalLista) + '</s>' : '') + soles(l.subtotal) + '</span></summary>' +
+        '<div class="porque"><b>Por qué:</b><ul>' + l.porque.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul><span class="num">' + num(l.cant) + ' × ' + soles(l.precio) + (l.precioLista != null ? ' (antes ' + soles(l.precioLista) + ', −' + num(t.descPct) + ' %)' : '') + '</span></div></details></li>').join('') + lineaDesc + '</ul></div>';
     }).join('') : SC.ui.vacio('ruler', 'Agrega una cámara', 'Escribe los metros de cada cámara y aquí aparecen los materiales.');
 
     box.innerHTML =

@@ -201,18 +201,25 @@
   }
 
   function totales(cot, aj, lineas, avisos, tramos) {
-    const sum = g => r2(lineas.filter(l => g.includes(l.grupo)).reduce((a, l) => a + l.subtotal, 0));
-    const equipos = sum(['equipos']), materiales = sum(['materiales']), mano = sum(['mano']), extra = sum(['extras']);
-    const subtotal = r2(equipos + materiales + mano + extra);
     const descPct = Math.min(100, Math.max(0, Number(cot.descuentoPct) || 0));
-    // el descuento se hace solo sobre la mano de obra: los equipos y materiales mantienen su precio
-    const descuento = r2(mano * descPct / 100);
+    // el descuento se hace solo sobre la mano de obra, línea por línea: cada una guarda su precio de lista
+    // (precioLista, subtotalLista) y queda con el precio ya descontado. Equipos y materiales no cambian.
+    if (descPct) lineas.filter(l => l.grupo === 'mano').forEach(l => {
+      l.precioLista = l.precio; l.subtotalLista = l.subtotal;
+      l.precio = r2(l.precio * (1 - descPct / 100));
+      l.subtotal = r2(l.cant * l.precio);
+    });
+    const sum = g => r2(lineas.filter(l => g.includes(l.grupo)).reduce((a, l) => a + l.subtotal, 0));
+    const lista = g => r2(lineas.filter(l => g.includes(l.grupo)).reduce((a, l) => a + (l.subtotalLista != null ? l.subtotalLista : l.subtotal), 0));
+    const equipos = sum(['equipos']), materiales = sum(['materiales']), mano = lista(['mano']), manoNeta = sum(['mano']), extra = sum(['extras']);
+    const subtotal = r2(equipos + materiales + mano + extra); // antes del descuento
+    const descuento = r2(mano - manoNeta);
     const total = r2(subtotal - descuento);
     const valorVenta = r2(total / (1 + IGV));
     const igv = r2(total - valorVenta);
     const costo = r2(lineas.reduce((a, l) => a + l.costoTot, 0));
     const ganancia = r2(total - costo);
-    return { lineas, avisos, tramos, t: { equipos, materiales, mano, manoNeta: r2(mano - descuento), extras: extra, subtotal, descPct, descuento, total, valorVenta, igv, costo, ganancia } };
+    return { lineas, avisos, tramos, t: { equipos, materiales, mano, manoNeta, extras: extra, subtotal, descPct, descuento, total, valorVenta, igv, costo, ganancia } };
   }
 
   function textoDias(d) {
