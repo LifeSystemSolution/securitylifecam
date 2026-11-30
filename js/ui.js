@@ -121,7 +121,17 @@
       d.innerHTML = '<form method="dialog"><h3>' + esc(titulo) + '</h3><div class="modal-body">' + cuerpo + '</div><div class="modal-acc">' +
         (botones || [['cancelar', 'Cancelar', 'btn-line'], ['ok', 'Aceptar', 'btn-primary']]).map(b => '<button class="btn ' + b[2] + '" value="' + b[0] + '">' + b[1] + '</button>').join('') + '</div></form>';
       document.body.appendChild(d);
-      d.addEventListener('close', () => { const v = d.returnValue; const data = new FormData(d.querySelector('form')); d.remove(); res({ v, data }); });
+      const form = d.querySelector('form');
+      let hecho = false;
+      const fin = v => { if (hecho) return; hecho = true; const data = new FormData(form); if (d.open) d.close(v); d.remove(); res({ v, data }); };
+      // el botón responde en el mismo toque (no espera el evento «close», que algunos navegadores atrasan)
+      d.querySelectorAll('.modal-acc button').forEach(b => b.addEventListener('click', e => {
+        e.preventDefault();
+        if (b.disabled) return;
+        if (b.value === 'ok' && !form.reportValidity()) return;
+        fin(b.value);
+      }));
+      d.addEventListener('close', () => fin(d.returnValue)); // Esc o cerrar de otra forma
       d.showModal();
     });
   }

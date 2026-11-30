@@ -52,7 +52,7 @@
     const filas = grupos.map(g => {
       const ls = res.lineas.filter(l => l.grupo === g[0]);
       if (!ls.length) return '';
-      return '<tr class="g"><th colspan="4">' + g[1] + '</th></tr>' + ls.map(l => '<tr><td class="num">' + num(l.cant) + ' ' + esc(SC.ui.unidad(l.und, l.cant)) + '</td><td>' + esc(l.desc) + (l.ref ? '<small class="ref">Modelo ' + esc(l.ref) + '</small>' : '') + '</td><td class="num r">' + soles(l.precio) + '</td><td class="num r">' + soles(l.subtotal) + '</td></tr>').join('');
+      return '<tr class="g"><th colspan="4">' + g[1] + '</th></tr>' + ls.map(l => '<tr><td class="num">' + num(l.cant) + ' ' + esc(SC.ui.unidad(l.und, l.cant)) + '</td><td>' + esc(l.desc) + (refCliente(l.ref) ? '<small class="ref">Modelo ' + esc(refCliente(l.ref)) + '</small>' : '') + '</td><td class="num r">' + soles(l.precio) + '</td><td class="num r">' + soles(l.subtotal) + '</td></tr>').join('');
     }).join('');
     const T = aj.terminos;
     const term = (T[c.sistema] || []).concat(T.generales || []);
@@ -107,7 +107,7 @@
       if (a === 'perder') perder(c);
       if (a === 'reabrir') { c.estado = 'enviada'; delete c.cerrado; delete c.motivo; SC.store.log('Volvió a pendiente', c.num); SC.store.save(); SC.refrescar(); }
       if (a === 'duplicar') {
-        SC.store.db.borrador = JSON.parse(JSON.stringify({ sistema: c.sistema, resolucion: c.resolucion, memoria: c.memoria, cliente: c.cliente, camaras: c.camaras, diasGrabacion: c.diasGrabacion, extras: c.extras || [], descuentoPct: c.descuentoPct, notas: c.notas }));
+        SC.store.db.borrador = JSON.parse(JSON.stringify({ sistema: c.sistema, resolucion: c.resolucion, memoria: c.memoria, cliente: c.cliente, camaras: c.camaras, diasGrabacion: c.diasGrabacion, canales: c.canales || 0, extras: c.extras || [], descuentoPct: c.descuentoPct, notas: c.notas }));
         SC.store.save(); SC.ui.toast('Copia lista para editar'); SC.ir('cotizar');
       }
     });
@@ -135,6 +135,9 @@
       (c.sistema === 'wifi' ? '• Importante: la grabación queda en la memoria de cada cámara.\n' : '• La grabación queda guardada en una sola base con disco duro.\n') +
       'Válida por ' + SC.store.db.ajustes.validezDias + ' días. ¿Le parece si coordinamos la instalación?';
   }
+  /* El cliente solo ve el código del modelo: lo que esté entre paréntesis (notas de compra, precios) es interno */
+  const refCliente = r => String(r || '').replace(/\s*\([^)]*\)/g, '').replace(/S\/\s*[\d.,]+/g, '').trim();
+
   /* Cabecera con el logo y los datos de la empresa (Ajustes → Tu empresa) */
   function cabEmpresa(emp) {
     const linea = [emp.direccion, emp.telefono, emp.correo].filter(Boolean).join(' · ');
@@ -217,45 +220,74 @@
     if (era === 'borrador') SC.refrescar();
   }
 
-  /* WhatsApp: en el celular se comparte el PDF con el mensaje (menú de compartir del teléfono);
-     en la computadora se descarga el PDF y se abre WhatsApp con el mensaje listo. */
   function whatsapp(c, t) {
-    const msg = mensaje(c, t);
-    let pdf = null, err = null;
-    const prep = hacerPDF(c).then(f => { pdf = f; }, e => { err = e; }); // se prepara mientras se lee el mensaje
-    let movil = false;
-    // solo en celular o tablet (pantalla táctil): en Windows el menú de compartir no suele tener WhatsApp
-    try { movil = matchMedia('(pointer: coarse)').matches && !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.pdf', { type: 'application/pdf' })] })); } catch (e) { movil = false; }
-    const cuerpo = '<pre class="wsp">' + esc(msg) + '</pre>' + (movil
-      ? '<p class="muted wsp-tel">' + icon('info') + ' Se abrirá el menú de compartir: elige WhatsApp y el chat del cliente. Se envía el PDF con este mensaje.</p>'
-      : '<label class="campo wsp-tel"><span>Celular del cliente</span><input name="tel" type="tel" inputmode="tel" value="' + esc(c.cliente.telefono || '') + '" placeholder="9XX XXX XXX"></label>' +
-        '<p class="muted">' + icon('info') + ' Se descarga el PDF y se abre WhatsApp con el mensaje. Arrastra el PDF al chat para adjuntarlo.</p>');
-    SC.ui.modal('Enviar por WhatsApp', cuerpo, [['copiar', 'Copiar mensaje', 'btn-line'], ['ok', 'Enviar', 'btn-primary']]).then(async r => {
-      if (r.v === 'copiar') { (navigator.clipboard ? navigator.clipboard.writeText(msg) : Promise.reject()).then(() => SC.ui.toast('Mensaje copiado'), () => SC.ui.toast('No se pudo copiar. Selecciona el texto y cópialo.', 'error')); return; }
-      if (r.v !== 'ok') return;
-      if (movil) {
-        if (!pdf && !err) { SC.ui.toast('Preparando el PDF…', 'info'); await prep; }
-        if (!pdf) { SC.ui.toast('No se pudo crear el PDF: ' + ((err && err.message) || 'error') + ' Puedes copiar el mensaje.', 'error'); return; }
-        try { await navigator.share({ files: [pdf], text: msg, title: 'Cotización ' + c.num }); marcarEnviada(c); SC.ui.toast(c.num + ' compartida'); }
+    enviarWsp({ titulo: 'Enviar por WhatsApp', archivo: hacerPDF(c), msg: mensaje(c, t), tel: c.cliente.telefono, alEnviar: () => marcarEnviada(c) });
+  }
+
+  /* Enviar un PDF por WhatsApp.
+     · Celular: el PDF se prepara primero y «Enviar» se activa cuando está listo. El menú de compartir se abre en el
+       mismo toque (si se espera, el teléfono lo bloquea). En iPhone, WhatsApp descarta el archivo si va con texto,
+       por eso ahí se comparte solo el PDF y el mensaje queda copiado para pegarlo.
+     · Computadora: WhatsApp Web no deja adjuntar desde otra página: se abre el chat con el mensaje y se descarga el PDF.
+       Si el navegador puede compartir archivos (app de WhatsApp en Windows o Mac), hay un botón para mandarlo directo. */
+  const esIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function puedeCompartirPDF() { try { return !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.pdf', { type: 'application/pdf' })] })); } catch (e) { return false; } }
+  function enviarWsp(o) {
+    const movil = matchMedia('(pointer: coarse)').matches && puedeCompartirPDF();
+    const app = !movil && puedeCompartirPDF();
+    const ios = esIOS();
+    let pdf = null, err = null, compartido = null;
+    const prep = Promise.resolve(o.archivo).then(f => { pdf = f; }, e => { err = e; });
+    const cuerpo = '<pre class="wsp">' + esc(o.msg) + '</pre><p class="pdf-estado" data-estado>' + icon('clock') + 'Preparando el PDF…</p>' + (movil
+      ? '<p class="muted">' + icon('info') + ' Al tocar «Enviar» se abre el menú de compartir: elige WhatsApp y el chat del cliente.' + (ios ? ' El mensaje queda copiado: pégalo en el chat junto al PDF.' : '') + '</p>'
+      : '<label class="campo wsp-tel"><span>Celular del cliente</span><input name="tel" type="tel" inputmode="tel" value="' + esc(o.tel || '') + '" placeholder="9XX XXX XXX"></label>' +
+        '<p class="muted">' + icon('info') + ' «WhatsApp Web» abre el chat con el mensaje y descarga el PDF: arrástralo al chat.' + (app ? ' Si tienes la app de WhatsApp en esta computadora, «App de WhatsApp» manda el PDF directo (el mensaje queda copiado).' : '') + '</p>');
+    const botones = [o.bajar ? ['bajar', 'Solo descargar', 'btn-line'] : ['copiar', 'Copiar mensaje', 'btn-line']].concat(app ? [['app', 'App de WhatsApp', 'btn-line']] : [], [['ok', movil ? 'Enviar' : 'WhatsApp Web', 'btn-primary']]);
+    const espera = SC.ui.modal(o.titulo, cuerpo, botones);
+    const dlg = [...document.querySelectorAll('dialog.modal')].pop();
+    const bOk = dlg.querySelector('button[value="ok"]'), bApp = dlg.querySelector('button[value="app"]'), est = dlg.querySelector('[data-estado]');
+    if (movil) bOk.disabled = true;
+    if (bApp) bApp.disabled = true;
+    prep.then(() => {
+      if (pdf) { est.innerHTML = icon('check') + 'PDF listo: ' + esc(pdf.name); est.classList.add('ok'); bOk.disabled = false; if (bApp) bApp.disabled = false; }
+      else { est.innerHTML = icon('alert') + 'No se pudo crear el PDF: ' + esc((err && err.message) || 'error') + '. Puedes enviar solo el mensaje.'; est.classList.add('mal'); bOk.disabled = false; }
+    });
+    const copiar = () => { try { if (navigator.clipboard) navigator.clipboard.writeText(o.msg).catch(() => {}); } catch (e) { /* sin portapapeles */ } };
+    // se comparte dentro del mismo clic: así el teléfono permite abrir el menú
+    const compartir = conTexto => () => {
+      if (!pdf) return;
+      copiar();
+      const datos = { files: [pdf], title: pdf.name.replace(/\.pdf$/, '') };
+      if (conTexto) datos.text = o.msg;
+      try { compartido = navigator.share(datos); } catch (e) { compartido = Promise.reject(e); }
+    };
+    if (movil) bOk.addEventListener('click', compartir(!ios));
+    if (bApp) bApp.addEventListener('click', compartir(false));
+
+    espera.then(async r => {
+      if (r.v === 'bajar') { await prep; if (pdf) descargar(pdf); else SC.ui.toast('No se pudo crear el PDF.', 'error'); return; }
+      if (r.v === 'copiar') { (navigator.clipboard ? navigator.clipboard.writeText(o.msg) : Promise.reject()).then(() => SC.ui.toast('Mensaje copiado'), () => SC.ui.toast('No se pudo copiar. Selecciona el texto y cópialo.', 'error')); return; }
+      if ((r.v === 'ok' && movil && pdf) || r.v === 'app') {
+        try { await compartido; if (o.alEnviar) o.alEnviar(); SC.ui.toast(ios || r.v === 'app' ? 'PDF compartido. El mensaje está copiado: pégalo en el chat.' : 'PDF compartido'); }
         catch (e) {
-          if (e && e.name === 'AbortError') return; // el usuario cerró el menú
-          descargar(pdf); SC.ui.toast('No se pudo abrir el menú de compartir. Se descargó el PDF para que lo adjuntes en WhatsApp.', 'error');
+          if (e && e.name === 'AbortError') return; // cerró el menú sin elegir
+          descargar(pdf); SC.ui.toast('El teléfono no dejó compartir (' + ((e && e.message) || e) + '). Se descargó el PDF para que lo adjuntes en WhatsApp.', 'error');
         }
         return;
       }
-      // computadora: abrir WhatsApp primero (el navegador solo lo permite justo después del clic)
-      const tel = telWsp(r.data.get('tel'));
-      window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+      if (r.v !== 'ok') return;
+      // computadora (o sin PDF): WhatsApp con el mensaje y el PDF descargado
+      const tel = telWsp(r.data.get('tel') || o.tel);
+      window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent(o.msg), '_blank', 'noopener');
       if (!pdf && !err) await prep;
-      if (pdf) { descargar(pdf); SC.ui.toast('PDF descargado: adjúntalo en el chat de WhatsApp'); }
-      else SC.ui.toast('Se abrió WhatsApp, pero no se pudo crear el PDF: ' + ((err && err.message) || 'error'), 'error');
-      marcarEnviada(c);
+      if (pdf) { descargar(pdf); SC.ui.toast('PDF descargado: arrástralo al chat de WhatsApp'); }
+      if (o.alEnviar) o.alEnviar();
     });
   }
 
   SC.vistas.cotizaciones = { titulo: 'Cotizaciones', menu: 'Cotizaciones', corto: 'Historial', icono: 'file', render: lista,
     badge: () => SC.store.db.cotizaciones.filter(c => c.estado === 'enviada' && SC.ui.dias(c.creado) >= 3).length };
   SC.vistas.doc = { titulo: 'Cotización', padre: 'cotizaciones', icono: 'file', render: doc };
-  SC.cotizaciones = { fila, mensaje, hacerPDF, cabEmpresa };
-  SC.pdf = { de: pdfDe, descargar, telWsp, esMovil: () => { try { return matchMedia('(pointer: coarse)').matches && !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.pdf', { type: 'application/pdf' })] })); } catch (e) { return false; } } };
+  SC.cotizaciones = { fila, mensaje, hacerPDF, cabEmpresa, refCliente };
+  SC.pdf = { de: pdfDe, descargar, telWsp, enviarWsp, esMovil: () => { try { return matchMedia('(pointer: coarse)').matches && !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.pdf', { type: 'application/pdf' })] })); } catch (e) { return false; } } };
 })();

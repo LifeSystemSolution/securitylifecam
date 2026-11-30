@@ -42,7 +42,7 @@
     ['HDD-4','Almacenamiento', 'DVR/NVR', 'Disco duro WD Purple 4 TB · videovigilancia', 'Western Digital', 'und', 492, 0, { tb: 4, ref: 'WD43PURZ' }],
     ['HDD-6', 'Almacenamiento', 'DVR/NVR', 'Disco duro WD Purple 6 TB · videovigilancia', 'Western Digital', 'und', 850, 1, { tb: 6, ref: 'WD64PURZ' }],
     ['HDD-8', 'Almacenamiento', 'DVR/NVR', 'Disco duro WD Purple 8 TB · videovigilancia', 'Western Digital', 'und', 1150, 1, { tb: 8, ref: 'WD85PURZ' }],
-    ['CAB-M', 'Cable', 'DVR/NVR', 'Cable UTP Cat6 por metro', 'Xtech', 'm', 0.7, 0, { ref: 'XTC-226 (caja 305 m a S/ 206.50)' }],
+    ['CAB-M', 'Cable', 'DVR/NVR', 'Cable UTP Cat6 por metro', 'Xtech', 'm', 0.7, 0, { ref: 'XTC-226' }],
     ['CAB-ME', 'Cable', 'DVR/NVR', 'Cable UTP Cat6 exterior doble chaqueta por metro', 'Dixon', 'm', 1.5, 1],
     ['CAB-01', 'Cable', 'DVR/NVR', 'Cable UTP Cat6 caja de 305 m', 'Xtech', 'caja', 206.5, 0, { ref: 'XTC-226' }],
     ['CAB-03', 'Cable', 'DVR/NVR', 'Cable UTP Cat6 exterior doble chaqueta 305 m', 'Dixon', 'caja', 450, 1],

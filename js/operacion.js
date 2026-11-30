@@ -174,7 +174,7 @@
       '<div><span>Garantía de instalación</span><b>hasta el ' + SC.ui.fechaLarga(masMeses(i.hecha, MESES_GARANTIA_INSTALACION)) + '</b><small>' + MESES_GARANTIA_INSTALACION + ' meses · cableado, conexiones y configuración</small></div>' +
       '<div><span>Próximo mantenimiento</span><b>' + SC.ui.fechaLarga(proxMant(c)) + '</b><small>Recomendado cada 6 meses</small></div></div>' +
       '<section class="h-puntos"><h3>Puntos instalados</h3><ol>' + c.camaras.map((k, n) => '<li><b>' + esc(k.nombre || 'Cámara ' + (n + 1)) + '</b><span>' + (k.lugar === 'exterior' ? 'Exterior' : 'Interior') + '</span></li>').join('') + '</ol></section>' +
-      '<table class="h-tabla"><thead><tr><th>Cant.</th><th>Equipo instalado</th></tr></thead><tbody>' + lineas.map(l => '<tr><td class="num">' + num(l.cant) + ' ' + esc(SC.ui.unidad(l.und, l.cant)) + '</td><td>' + esc(l.desc) + (l.ref ? '<small class="ref">Modelo ' + esc(l.ref) + '</small>' : '') + '</td></tr>').join('') + '</tbody></table>' +
+      '<table class="h-tabla"><thead><tr><th>Cant.</th><th>Equipo instalado</th></tr></thead><tbody>' + lineas.map(l => '<tr><td class="num">' + num(l.cant) + ' ' + esc(SC.ui.unidad(l.und, l.cant)) + '</td><td>' + esc(l.desc) + (SC.cotizaciones.refCliente(l.ref) ? '<small class="ref">Modelo ' + esc(SC.cotizaciones.refCliente(l.ref)) + '</small>' : '') + '</td></tr>').join('') + '</tbody></table>' +
       (i.nota ? '<section class="h-notas"><h3>Observaciones</h3><p>' + esc(i.nota) + '</p></section>' : '') +
       ((i.fotos || []).length ? '<section class="c-fotos"><h3>Fotos de la instalación</h3><div>' + i.fotos.map(f => '<img src="' + f + '" alt="">').join('') + '</div></section>' : '') +
       '<section class="h-term"><h3>Condiciones de la garantía</h3>' + '<div class="h-tb"><ul>' + (T.garantia || []).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
@@ -191,23 +191,11 @@
     try { return await SC.pdf.de(caja.firstElementChild, nombreConst(c)); } finally { caja.remove(); }
   }
   // Se crea el PDF primero y luego se pregunta: así el botón «Enviar» abre el menú de compartir del celular sin bloqueo
-  async function constancia(c) {
+  function constancia(c) {
     if (estadoInst(c) !== 'hecha') return;
-    SC.ui.toast('Preparando la constancia…', 'info');
-    let f;
-    try { f = await archivoConstancia(c); }
-    catch (e) { SC.ui.toast('No se pudo crear la constancia: ' + (e.message || e), 'error'); return; }
-    const movil = SC.pdf.esMovil();
-    const msg = MSG.constancia(c);
-    SC.ui.modal('Constancia lista', '<p>' + esc(f.name) + '</p><pre class="wsp">' + esc(msg) + '</pre>' + (movil ? '' : '<p class="muted">' + icon('info') + ' Se descarga el PDF y se abre WhatsApp con el mensaje. Arrastra el PDF al chat.</p>'),
-      [['bajar', 'Solo descargar', 'btn-line'], ['ok', 'Enviar por WhatsApp', 'btn-primary']]).then(async r => {
-      if (r.v === 'bajar') { SC.pdf.descargar(f); return; }
-      if (r.v !== 'ok') return;
-      if (movil) {
-        try { await navigator.share({ files: [f], text: msg, title: 'Constancia ' + c.num }); }
-        catch (e) { if (!e || e.name !== 'AbortError') { SC.pdf.descargar(f); SC.ui.toast('No se pudo abrir el menú de compartir. Se descargó el PDF.', 'error'); } }
-      } else { wsp(c.cliente.telefono, msg); SC.pdf.descargar(f); }
-      SC.store.log('Envió la constancia de instalación', c.num + ' · ' + c.cliente.nombre); SC.store.save();
+    SC.pdf.enviarWsp({
+      titulo: 'Constancia de instalación y garantía', archivo: archivoConstancia(c), msg: MSG.constancia(c), tel: c.cliente.telefono, bajar: true,
+      alEnviar: () => { SC.store.log('Envió la constancia de instalación', c.num + ' · ' + c.cliente.nombre); SC.store.save(); }
     });
   }
 

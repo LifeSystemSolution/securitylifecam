@@ -35,7 +35,7 @@
     if (params.get('sim')) { db.borrador = borradorEjemplo(); SC.store.save(); history.replaceState(null, '', location.pathname + location.search + '#/cotizar'); SC.ui.toast('Visita de ejemplo cargada: Bodega Don Lucho, 4 cámaras', 'info'); }
     else if (params.get('id')) {
       const c = SC.store.cot(params.get('id'));
-      if (c) { db.borrador = JSON.parse(JSON.stringify({ id: c.id, sistema: c.sistema, resolucion: c.resolucion, memoria: c.memoria, cliente: c.cliente, camaras: c.camaras, diasGrabacion: c.diasGrabacion, extras: c.extras || [], descuentoPct: c.descuentoPct, notas: c.notas })); SC.store.save(); }
+      if (c) { db.borrador = JSON.parse(JSON.stringify({ id: c.id, sistema: c.sistema, resolucion: c.resolucion, memoria: c.memoria, cliente: c.cliente, camaras: c.camaras, diasGrabacion: c.diasGrabacion, canales: c.canales || 0, extras: c.extras || [], descuentoPct: c.descuentoPct, notas: c.notas })); SC.store.save(); }
       history.replaceState(null, '', location.pathname + location.search + '#/cotizar');
     } else if (params.get('nueva')) {
       history.replaceState(null, '', location.pathname + location.search + '#/cotizar');
@@ -186,7 +186,14 @@
       R.grabacion.opcionesDias.map(d => {
         const g = M.planGrabacion(b, db, d);
         return '<button type="button" data-dias="' + d + '" aria-pressed="' + (sel === d) + '"><b>' + M.textoDias(d) + '</b><small>' + (g.disco ? (g.alcanza ? 'disco ' + g.disco.tb + ' TB' : 'no alcanza') : '') + '</small></button>';
-      }).join('') + '</div>';
+      }).join('') + '</div>' + canalesHTML(b);
+  }
+  /* Canales del grabador: por defecto los justos; el cliente puede pedir más para crecer (ej.: 4 cámaras con DVR de 8) */
+  function canalesHTML(b) {
+    const n = b.camaras.length, sis = b.sistema;
+    const nec = M.canalesNecesarios(sis, n), sel = M.canalesGrabador(b);
+    return '<div class="canales"><span class="lbl">Canales del grabador <small>(cuántas cámaras acepta)</small></span><div class="seg" role="group" aria-label="Canales del grabador">' +
+      M.OPC_CANALES[sis].map(k => '<button type="button" data-canales="' + k + '" aria-pressed="' + (k === sel) + '"' + (k < nec ? ' disabled title="No alcanza para ' + plural(n, 'cámara') + '"' : '') + '><b>' + k + ' canales</b><small>' + (k < nec ? 'no alcanza' : k === nec ? 'justo' : '+' + (k - n) + ' libres') + '</small></button>').join('') + '</div></div>';
   }
 
   function pintarResumen(el) {
@@ -252,6 +259,7 @@
         SC.store.save(); pintar(el); el.querySelector('[data-res="' + B.resolucion + '"]').focus(); return;
       }
       if (t.dataset.mem) { B.memoria = t.dataset.mem; SC.store.save(); el.querySelectorAll('[data-mem]').forEach(x => x.setAttribute('aria-pressed', x === t)); pintarResumen(el); return; }
+      if (t.dataset.canales) { B.canales = Number(t.dataset.canales); SC.store.save(); pintarResumen(el); const f = el.querySelector('[data-canales="' + B.canales + '"]'); if (f) f.focus(); return; }
       if (t.dataset.dias) { B.diasGrabacion = Number(t.dataset.dias); SC.store.save(); pintarResumen(el); const f = el.querySelector('[data-dias="' + B.diasGrabacion + '"]'); if (f) f.focus(); return; }
       const xl = t.closest('.ext');
       if (xl) {
@@ -337,7 +345,7 @@
     const res = M.calcular(B, db);
     const ahora = Date.now();
     let cot = B.id ? SC.store.cot(B.id) : null;
-    const datos = JSON.parse(JSON.stringify({ sistema: B.sistema, resolucion: B.resolucion, memoria: B.memoria, cliente: B.cliente, camaras: B.camaras.map(c => Object.assign({}, c, { metros: Number(c.metros) || 0 })), diasGrabacion: B.diasGrabacion, extras: (B.extras || []).filter(z => Number(z.cant) > 0 && (z.cod !== 'OTRO' || Number(z.precio) > 0)), descuentoPct: B.descuentoPct, notas: B.notas }));
+    const datos = JSON.parse(JSON.stringify({ sistema: B.sistema, resolucion: B.resolucion, memoria: B.memoria, cliente: B.cliente, camaras: B.camaras.map(c => Object.assign({}, c, { metros: Number(c.metros) || 0 })), diasGrabacion: B.diasGrabacion, canales: B.canales || 0, extras: (B.extras || []).filter(z => Number(z.cant) > 0 && (z.cod !== 'OTRO' || Number(z.precio) > 0)), descuentoPct: B.descuentoPct, notas: B.notas }));
     if (cot) {
       Object.assign(cot, datos, { actualizado: ahora, total: res.t.total });
       SC.store.log('Editó una cotización', cot.num + ' · ' + cot.cliente.nombre + ' · ' + soles(cot.total));

@@ -47,6 +47,16 @@
     return { gbDia, necesita, disco, diasDisco, alcanza: !!sirven[0], detalle, diasPorTB: gbDia ? Math.floor(USABLE / gbDia) : 0 };
   }
 
+  /* Canales del grabador. DVR: 4, 8 o 16. NVR: 4 u 8 (con más de 8 cámaras se suma un switch PoE). */
+  const OPC_CANALES = { dvr: [4, 8, 16], nvr: [4, 8] };
+  function canalesNecesarios(sis, n) { const o = OPC_CANALES[sis] || [4]; return o.find(x => n <= x) || o[o.length - 1]; }
+  function canalesGrabador(cot) {
+    const sis = cot.sistema, n = (cot.camaras || []).filter(Boolean).length;
+    const nec = canalesNecesarios(sis, n);
+    const pedido = Number(cot.canales) || 0;
+    return (OPC_CANALES[sis] || []).includes(pedido) && pedido > nec ? pedido : nec;
+  }
+
   function precioVenta(item, ajustes) {
     if (!item) return 0;
     if (item.costo == null) return Number(item.precio) || 0; // técnico con cuenta: no ve el costo
@@ -129,19 +139,22 @@
       });
 
       // grabador por canales
-      const canales = n <= 4 ? 4 : n <= 8 ? 8 : 16;
+      // canales: los que hacen falta, o más si el cliente quiere dejar espacio para crecer (cot.canales)
+      const canales = canalesGrabador(cot);
+      const necesarios = canalesNecesarios(sis, n);
+      const libres = canales > necesarios ? ' · quedan ' + plural(canales - n, 'canal libre', 'canales libres') + ' para agregar cámaras después' : '';
       if (sis === 'dvr') {
         // un DVR "1080p Lite" solo graba cámaras de 2MP: si hay alguna de más resolución, va el DVR 5MP/8MP
         const mpMax = Math.max(...cams.map(c => (item(c.modelo || modeloPorDefecto(sis, c.lugar, R, cot.resolucion)) || {}).mp || 2));
         const alto = mpMax > 2 ? 'H' : '';
-        add('equipos', (canales === 4 ? 'DVR-04' : canales === 8 ? 'DVR-08' : 'DVR-16') + alto, 1, plural(n, 'cámara') + ' → grabador de ' + canales + ' canales' + (alto ? ' que acepta cámaras de ' + mpMax + 'MP' : ' para cámaras de 2MP'));
+        add('equipos', (canales === 4 ? 'DVR-04' : canales === 8 ? 'DVR-08' : 'DVR-16') + alto, 1, plural(n, 'cámara') + ' → grabador de ' + canales + ' canales' + (alto ? ' que acepta cámaras de ' + mpMax + 'MP' : ' para cámaras de 2MP') + libres);
         if (n > 16) avisos.push({ nivel: 'bad', texto: 'Más de 16 cámaras: necesitas un segundo grabador. Cotízalo aparte.' });
         add('materiales', 'CON-03', n, '1 par por cámara (convierte el cable de red para video analógico)');
         add('materiales', 'CON-04', n, '1 par por cámara para la energía');
         add('equipos', 'ENE-02', Math.ceil(n / 4), '1 fuente con pulpo cada 4 cámaras');
       } else {
-        if (n <= 4) add('equipos', 'NVR-04P', 1, plural(n, 'cámara') + ' → NVR de 4 canales con PoE (energía por el mismo cable)');
-        else { add('equipos', 'NVR-08P', 1, plural(n, 'cámara') + ' → NVR de 8 canales con PoE'); if (n > 8) add('equipos', 'SW-08P', 1, 'Más de 8 cámaras: switch PoE para las que faltan'); }
+        if (canales === 4) add('equipos', 'NVR-04P', 1, plural(n, 'cámara') + ' → NVR de 4 canales con PoE (energía por el mismo cable)');
+        else { add('equipos', 'NVR-08P', 1, plural(n, 'cámara') + ' → NVR de 8 canales con PoE' + libres); if (n > 8) add('equipos', 'SW-08P', 1, 'Más de 8 cámaras: switch PoE para las que faltan'); }
         if (n > 16) avisos.push({ nivel: 'bad', texto: 'Más de 16 cámaras: necesitas un segundo grabador. Cotízalo aparte.' });
         add('materiales', 'CON-01', n * 2, '2 conectores por cámara (uno en cada punta del cable)');
         add('materiales', 'CON-02', n * 2, '1 capuchón por conector');
@@ -210,5 +223,5 @@
   function fmt(n) { return Number(n).toLocaleString('es-PE', { maximumFractionDigits: 1 }); }
   function plural(n, uno, varios) { return n + ' ' + (n === 1 ? uno : (varios || uno + 's')); }
 
-  SC.motor = { calcular, planGrabacion, textoDias, precioVenta, modeloPorDefecto, resoluciones, SISTEMAS, CAT_CAMARA, IGV, r2, fmt };
+  SC.motor = { OPC_CANALES, canalesNecesarios, canalesGrabador, calcular, planGrabacion, textoDias, precioVenta, modeloPorDefecto, resoluciones, SISTEMAS, CAT_CAMARA, IGV, r2, fmt };
 })();
