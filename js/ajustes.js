@@ -34,10 +34,11 @@
         '</div>' + chk('Agregar un repetidor si alguna cámara tiene señal débil o no le llega', 'ajustes.reglas.wifi.repetidor')) +
       sec('Reglas de cableado (DVR y NVR)', 'El cable sale de la base hacia cada cámara.', '<div class="campos">' +
         n('Holgura de cable (%)', 'ajustes.reglas.cableado.holguraPct', 'Para curvas, subidas y amarres.', ' min="0" max="50"') +
-        n('Recorrido con canaleta (%)', 'ajustes.reglas.cableado.canaletaPct', 'Cada tira trae 2 m. 100 % = canaleta en todo el recorrido.', ' min="0" max="100"') +
+        n('Recorrido protegido (%)', 'ajustes.reglas.cableado.canaletaPct', 'Parte del recorrido con canaleta o tubo. 100 % = todo el recorrido. La canaleta trae 2 m por tira y el tubo 3 m.', ' min="0" max="100"') +
         n('Límite por tramo NVR (m)', 'ajustes.reglas.cableado.limiteNVR', 'El cable de red con PoE llega hasta 90 m.', ' min="10"') +
         n('Límite por tramo DVR (m)', 'ajustes.reglas.cableado.limiteDVR', 'Con balun pasivo, hasta unos 200 m.', ' min="10"') +
         sel('Cable (por metro)', 'ajustes.reglas.cableado.cableCod', db.catalogo.filter(i => i.cat === 'Cable' && i.und === 'm' && i.cod !== 'CAB-W1').map(i => [i.cod, i.cod + ' · ' + i.desc])) +
+        sel('Protección del cable por defecto', 'ajustes.reglas.cableado.canalizacion', [['canaleta', 'Canaleta'], ['tubo', 'Tubo PVC'], ['mixto', 'Mixto: canaleta adentro, tubo afuera']], 'Se puede cambiar en cada cotización.') +
         sel('Canaleta', 'ajustes.reglas.cableado.canaletaCod', items(['Canalización']).filter(o => o[0].startsWith('CAN-0') && o[0] !== 'CAN-07')) +
         '</div>' + chk('Cobrar movilidad en cada cotización', 'ajustes.reglas.mano.cobrarMovilidad')) +
       sec('Grabación', 'Se elige el disco más barato que alcance para el tiempo pedido. Valores aproximados con compresión H.265 grabando las 24 horas.', '<div class="campos">' +

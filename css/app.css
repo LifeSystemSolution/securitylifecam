@@ -185,7 +185,8 @@ label.campo small.err { color: var(--bad); font-weight: 600; }
 .base-grab > div.canales .lbl small { display: inline; font-weight: 400; margin: 0; }
 .base-grab > div.canales .seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); width: 100%; }
 .base-grab .seg button { min-width: 0; }
-.base-grab .seg button b, .base-grab .seg button small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.base-grab .seg button b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.base-grab .seg button small { white-space: normal; text-align: center; line-height: 1.2; }
 .base .seg button:disabled { opacity: .45; cursor: not-allowed; }
 .base span { font-size: 13.5px; color: var(--ink-3); }
 

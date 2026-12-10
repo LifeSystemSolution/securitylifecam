@@ -65,7 +65,9 @@
     ['CAN-02', 'Canalización', 'Todos', 'Canaleta 20×12 mm sin adhesivo (tira 2 m)', 'Dexson', 'tira', 6.3, 0],
     ['CAN-03', 'Canalización', 'Todos', 'Canaleta 20×12 mm con adhesivo (tira 2 m)', 'Schneider', 'tira', 6.9, 0],
     ['CAN-07', 'Canalización', 'Todos', 'Accesorio de canaleta (ángulo, esquinero o tapa)', 'Dexson', 'und', 1.9, 0],
-    ['TUB-01', 'Canalización', 'Todos', 'Tubo PVC SEL 3/4" (3 m)', 'Pavco', 'und', 4.5, 1],
+    ['TUB-01', 'Canalización', 'Todos', 'Tubo PVC SEL 3/4" (3 m)', 'Pavco', 'tubo', 4.5, 1],
+    ['TUB-02', 'Canalización', 'Todos', 'Curva PVC SEL 3/4"', 'Pavco', 'und', 1.2, 1],
+    ['TUB-03', 'Canalización', 'Todos', 'Abrazadera para tubo 3/4"', 'Genérico', 'und', 0.3, 1],
     ['MO-01', 'Mano de obra', 'DVR', 'Instalación por punto de cámara', '', 'punto', 85, 0],
     ['MO-02', 'Mano de obra', 'NVR', 'Instalación por punto de cámara IP', '', 'punto', 140, 0],
     ['MO-03', 'Mano de obra', 'WiFi', 'Instalación por punto de cámara WiFi', '', 'punto', 60, 0],
@@ -137,7 +139,8 @@
         wifi: { metrosIncluidos: 2, cableMetro: 'CAB-W1', caja: 'siempre', cajaCod: 'ACC-10', memoria: 'SD-064', gbDia: 10, repetidor: true, repetidorCod: 'ACC-09' },
         // una caja por cámara: de plástico adentro, estanca afuera
         cajas: { interior: 'ACC-10', exterior: 'ACC-01' },
-        cableado: { holguraPct: 10, cableCod: 'CAB-M', canaletaPct: 100, canaletaCod: 'CAN-02', limiteNVR: 90, limiteDVR: 200 },
+        // canalizacion por defecto: canaleta | tubo | mixto (canaleta adentro, tubo PVC afuera)
+        cableado: { holguraPct: 10, cableCod: 'CAB-M', canaletaPct: 100, canaletaCod: 'CAN-02', canalizacion: 'canaleta', tuboCod: 'TUB-01', metrosTubo: 3, limiteNVR: 90, limiteDVR: 200 },
         // GB por día de una cámara grabando 24 h con compresión H.265 (aprox.)
         grabacion: { diasDefecto: 30, opcionesDias: [15, 30, 60, 90], gbDiaMP: { 2: 10, 4: 18, 5: 22, 8: 35 }, discos: ['HDD-1', 'HDD-2', 'HDD-3', 'HDD-4', 'HDD-6', 'HDD-8'] },
         mano: { wifi: 'MO-03', dvr: 'MO-01', nvr: 'MO-02', config: 'MO-04', altura: 'MO-07', movilidad: 'MO-09', cobrarMovilidad: true }

@@ -24,7 +24,7 @@
     return DIAS[new Date(t).getDay()] + ' ' + fecha(t);
   }
   // unidad en plural cuando hace falta: 1 tira / 32 tiras
-  const UND_PL = { tira: 'tiras', juego: 'juegos', punto: 'puntos', par: 'pares', caja: 'cajas', kit: 'kits', servicio: 'servicios', equipo: 'equipos', bolsa: 'bolsas', 'cámara': 'cámaras', visita: 'visitas', rollo: 'rollos' };
+  const UND_PL = { tira: 'tiras', juego: 'juegos', punto: 'puntos', par: 'pares', caja: 'cajas', kit: 'kits', servicio: 'servicios', equipo: 'equipos', bolsa: 'bolsas', 'cámara': 'cámaras', visita: 'visitas', rollo: 'rollos', tubo: 'tubos', celular: 'celulares' };
   const unidad = (und, cant) => Number(cant) === 1 || !UND_PL[und] ? und : UND_PL[und];
   const soles = (n, dec) => 'S/ ' + Number(n || 0).toLocaleString('es-PE', { minimumFractionDigits: dec === 0 ? 0 : 2, maximumFractionDigits: dec === 0 ? 0 : 2 });
   const num = n => Number(n).toLocaleString('es-PE', { maximumFractionDigits: 2 });

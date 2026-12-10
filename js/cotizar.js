@@ -35,7 +35,7 @@
     if (params.get('sim')) { db.borrador = borradorEjemplo(); SC.store.save(); history.replaceState(null, '', location.pathname + location.search + '#/cotizar'); SC.ui.toast('Visita de ejemplo cargada: Bodega Don Lucho, 4 cámaras', 'info'); }
     else if (params.get('id')) {
       const c = SC.store.cot(params.get('id'));
-      if (c) { db.borrador = JSON.parse(JSON.stringify({ id: c.id, sistema: c.sistema, resolucion: c.resolucion, memoria: c.memoria, cliente: c.cliente, camaras: c.camaras, diasGrabacion: c.diasGrabacion, canales: c.canales || 0, audio: !!c.audio, extras: c.extras || [], descuentoPct: c.descuentoPct, notas: c.notas })); SC.store.save(); }
+      if (c) { db.borrador = JSON.parse(JSON.stringify({ id: c.id, sistema: c.sistema, resolucion: c.resolucion, memoria: c.memoria, cliente: c.cliente, camaras: c.camaras, diasGrabacion: c.diasGrabacion, canales: c.canales || 0, audio: !!c.audio, canalizacion: c.canalizacion || '', extras: c.extras || [], descuentoPct: c.descuentoPct, notas: c.notas })); SC.store.save(); }
       history.replaceState(null, '', location.pathname + location.search + '#/cotizar');
     } else if (params.get('nueva')) {
       history.replaceState(null, '', location.pathname + location.search + '#/cotizar');
@@ -193,7 +193,15 @@
       R.grabacion.opcionesDias.map(d => {
         const g = M.planGrabacion(b, db, d);
         return '<button type="button" data-dias="' + d + '" aria-pressed="' + (sel === d) + '"><b>' + M.textoDias(d) + '</b><small>' + (g.disco ? (g.alcanza ? 'disco ' + g.disco.tb + ' TB' : 'no alcanza') : '') + '</small></button>';
-      }).join('') + '</div>' + canalesHTML(b);
+      }).join('') + '</div>' + canalesHTML(b) + canalHTML(b);
+  }
+  /* Por dónde va el cable: canaleta, tubo PVC o mixto (canaleta adentro y tubo afuera) */
+  function canalHTML(b) {
+    const C = SC.store.db.ajustes.reglas.cableado;
+    const sel = b.canalizacion || C.canalizacion || 'canaleta';
+    const ops = [['canaleta', 'Canaleta', 'tiras de 2 m'], ['tubo', 'Tubo PVC', 'tubos de ' + (C.metrosTubo || 3) + ' m'], ['mixto', 'Mixto', 'tubo solo afuera']];
+    return '<div class="canales"><span class="lbl">Protección del cable <small>(por dónde va el cable)</small></span><div class="seg" role="group" aria-label="Protección del cable">' +
+      ops.map(o => '<button type="button" data-canal="' + o[0] + '" aria-pressed="' + (o[0] === sel) + '"><b>' + o[1] + '</b><small>' + o[2] + '</small></button>').join('') + '</div></div>';
   }
   /* Canales del grabador: por defecto los justos; el cliente puede pedir más para crecer (ej.: 4 cámaras con DVR de 8) */
   function canalesHTML(b) {
@@ -274,6 +282,7 @@
         B.camaras.forEach(c => { c.modelo = M.modeloPorDefecto(B.sistema, c.lugar, db.ajustes.reglas, B.resolucion, B.audio); });
         SC.store.save(); pintar(el); const f = el.querySelector('[data-audio="' + t.dataset.audio + '"]'); if (f) f.focus(); return;
       }
+      if (t.dataset.canal) { B.canalizacion = t.dataset.canal; SC.store.save(); pintarResumen(el); const f = el.querySelector('[data-canal="' + B.canalizacion + '"]'); if (f) f.focus(); return; }
       if (t.dataset.canales) { B.canales = Number(t.dataset.canales); SC.store.save(); pintarResumen(el); const f = el.querySelector('[data-canales="' + B.canales + '"]'); if (f) f.focus(); return; }
       if (t.dataset.dias) { B.diasGrabacion = Number(t.dataset.dias); SC.store.save(); pintarResumen(el); const f = el.querySelector('[data-dias="' + B.diasGrabacion + '"]'); if (f) f.focus(); return; }
       const xl = t.closest('.ext');
@@ -360,7 +369,7 @@
     const res = M.calcular(B, db);
     const ahora = Date.now();
     let cot = B.id ? SC.store.cot(B.id) : null;
-    const datos = JSON.parse(JSON.stringify({ sistema: B.sistema, resolucion: B.resolucion, memoria: B.memoria, cliente: B.cliente, camaras: B.camaras.map(c => Object.assign({}, c, { metros: Number(c.metros) || 0 })), diasGrabacion: B.diasGrabacion, canales: B.canales || 0, audio: !!B.audio, extras: (B.extras || []).filter(z => Number(z.cant) > 0 && (z.cod !== 'OTRO' || Number(z.precio) > 0)), descuentoPct: B.descuentoPct, notas: B.notas }));
+    const datos = JSON.parse(JSON.stringify({ sistema: B.sistema, resolucion: B.resolucion, memoria: B.memoria, cliente: B.cliente, camaras: B.camaras.map(c => Object.assign({}, c, { metros: Number(c.metros) || 0 })), diasGrabacion: B.diasGrabacion, canales: B.canales || 0, audio: !!B.audio, canalizacion: B.canalizacion || '', extras: (B.extras || []).filter(z => Number(z.cant) > 0 && (z.cod !== 'OTRO' || Number(z.precio) > 0)), descuentoPct: B.descuentoPct, notas: B.notas }));
     if (cot) {
       Object.assign(cot, datos, { actualizado: ahora, total: res.t.total });
       SC.store.log('Editó una cotización', cot.num + ' · ' + cot.cliente.nombre + ' · ' + soles(cot.total));

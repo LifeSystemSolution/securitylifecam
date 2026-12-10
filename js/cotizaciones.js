@@ -109,7 +109,7 @@
       if (a === 'perder') perder(c);
       if (a === 'reabrir') { c.estado = 'enviada'; delete c.cerrado; delete c.motivo; SC.store.log('Volvió a pendiente', c.num); SC.store.save(); SC.refrescar(); }
       if (a === 'duplicar') {
-        SC.store.db.borrador = JSON.parse(JSON.stringify({ sistema: c.sistema, resolucion: c.resolucion, memoria: c.memoria, cliente: c.cliente, camaras: c.camaras, diasGrabacion: c.diasGrabacion, canales: c.canales || 0, audio: !!c.audio, extras: c.extras || [], descuentoPct: c.descuentoPct, notas: c.notas }));
+        SC.store.db.borrador = JSON.parse(JSON.stringify({ sistema: c.sistema, resolucion: c.resolucion, memoria: c.memoria, cliente: c.cliente, camaras: c.camaras, diasGrabacion: c.diasGrabacion, canales: c.canales || 0, audio: !!c.audio, canalizacion: c.canalizacion || '', extras: c.extras || [], descuentoPct: c.descuentoPct, notas: c.notas }));
         SC.store.save(); SC.ui.toast('Copia lista para editar'); SC.ir('cotizar');
       }
     });

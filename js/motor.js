@@ -126,7 +126,11 @@
     } else {
       const C = R.cableado;
       const lim = sis === 'nvr' ? C.limiteNVR : C.limiteDVR;
-      let suma = 0, tirasTot = 0;
+      let suma = 0, tirasTot = 0, tubosTot = 0;
+      // canalización: canaleta, tubo PVC o mixto (canaleta adentro, tubo afuera)
+      const canal = cot.canalizacion || C.canalizacion || 'canaleta';
+      const tipoDe = c => canal === 'mixto' ? (c.lugar === 'exterior' ? 'tubo' : 'canaleta') : canal;
+      const mTubo = C.metrosTubo || 3;
       cams.forEach((c, i) => {
         const nom = c.nombre || 'Cámara ' + (i + 1);
         const m = Math.max(0, Number(c.metros) || 0);
@@ -137,12 +141,24 @@
         // cable: lo medido de la base a la cámara + holgura para curvas y amarres
         const cable = Math.ceil(m * (1 + C.holguraPct / 100));
         add('materiales', C.cableCod, cable, nom + ': ' + fmt(m) + ' m + ' + C.holguraPct + ' % de holgura = ' + cable + ' m');
-        // canaleta: cada tira trae 2 m
         const mCan = m * C.canaletaPct / 100;
-        const tiras = Math.ceil(mCan / 2);
-        tirasTot += tiras;
-        add('materiales', C.canaletaCod, tiras, nom + ': ' + fmt(mCan) + ' m ÷ 2 m por tira = ' + plural(tiras, 'tira'));
+        if (tipoDe(c) === 'tubo') {
+          // tubo PVC: cada tubo trae 3 m
+          const tubos = Math.ceil(mCan / mTubo);
+          tubosTot += tubos;
+          add('materiales', C.tuboCod || 'TUB-01', tubos, nom + ': ' + fmt(mCan) + ' m ÷ ' + mTubo + ' m por tubo = ' + plural(tubos, 'tubo'));
+        } else {
+          // canaleta: cada tira trae 2 m
+          const tiras = Math.ceil(mCan / 2);
+          tirasTot += tiras;
+          add('materiales', C.canaletaCod, tiras, nom + ': ' + fmt(mCan) + ' m ÷ 2 m por tira = ' + plural(tiras, 'tira'));
+        }
       });
+      if (tubosTot) {
+        add('materiales', 'TUB-02', Math.ceil(tubosTot / 2), '1 curva cada 2 tubos (esquinas y subidas)');
+        add('materiales', 'TUB-03', tubosTot * 2, '2 abrazaderas por tubo para fijarlo a la pared');
+        add('materiales', 'ACC-03', Math.ceil(tubosTot / 2), '1 juego de tarugos cada 2 tubos para las abrazaderas');
+      }
       suma = r2(suma);
       cams.forEach((c, i) => {
         const nom = c.nombre || 'Cámara ' + (i + 1);
@@ -183,7 +199,7 @@
       add('materiales', 'ACC-03', Math.ceil(tirasTot / 2), '1 juego cada 2 tiras para fijar la canaleta');
       add('materiales', 'ACC-04', 1, 'Precintos y cinta para toda la instalación');
 
-      add('mano', sis === 'nvr' ? R.mano.nvr : R.mano.dvr, n, plural(n, 'punto') + ' (incluye pasar el cable y la canaleta)');
+      add('mano', sis === 'nvr' ? R.mano.nvr : R.mano.dvr, n, plural(n, 'punto') + ' (incluye pasar el cable y la ' + (canal === 'tubo' ? 'tubería' : canal === 'mixto' ? 'canaleta o tubería' : 'canaleta') + ')');
       add('mano', R.mano.config, 1, 'Configurar la base y verla desde el celular');
     }
 
