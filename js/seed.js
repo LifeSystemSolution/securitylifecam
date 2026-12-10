@@ -4,14 +4,16 @@
   const SC = (window.SC = window.SC || {});
 
   // [código, categoría, sistema, descripción, marca, unidad, costo con IGV, estimado?, extras]
-  // extras: ref = código del fabricante, uso = interior | exterior | ambos, mp = megapíxeles, forma = domo (interior) | tubo (exterior) | turret | giratoria, tb = disco en TB, gb = memoria en GB
+  // extras: ref = código del fabricante, uso = interior | exterior | ambos, mp = megapíxeles, forma = domo (interior) | tubo (exterior) | turret | giratoria, tb = disco en TB, gb = memoria en GB, audio = tiene micrófono
   const CAT = [
     // Hikvision Turbo HD (analógicas, van con DVR). En analógico Hikvision trabaja 2MP, 5MP (3K) y 8MP (4K).
     ['CAM-A2D', 'Cámara analógica', 'DVR', 'Hikvision 2MP 1080p · Domo interior', 'Hikvision', 'und', 73, 0, { mp: 2, forma: 'domo', ref: 'DS-2CE56D0T-IRPF', uso: 'interior' }],
     ['CAM-A2T', 'Cámara analógica', 'DVR', 'Hikvision 2MP 1080p · Tubo exterior', 'Hikvision', 'und', 87.79, 0, { mp: 2, forma: 'tubo', ref: 'DS-2CE16D0T-IRPF', uso: 'exterior' }],
-    ['CAM-A2A', 'Cámara analógica', 'DVR', 'Hikvision 2MP 1080p · Domo interior con audio', 'Hikvision', 'und', 83, 0, { mp: 2, forma: 'turret', ref: 'DS-2CE76D0T-LPFS', uso: 'interior' }],
+    ['CAM-A2A', 'Cámara analógica', 'DVR', 'Hikvision 2MP 1080p · Domo interior con audio', 'Hikvision', 'und', 83, 0, { mp: 2, forma: 'turret', ref: 'DS-2CE76D0T-LPFS', uso: 'interior', audio: true }],
+    ['CAM-A2TA', 'Cámara analógica', 'DVR', 'Hikvision 2MP 1080p · Tubo exterior con audio', 'Hikvision', 'und', 98, 1, { mp: 2, forma: 'tubo', ref: 'DS-2CE16D0T-LPFS', uso: 'exterior', audio: true }],
     ['CAM-A5D', 'Cámara analógica', 'DVR', 'Hikvision 5MP 3K · Domo interior', 'Hikvision', 'und', 134.9, 0, { mp: 5, forma: 'domo', ref: 'DS-2CE56H1T-ITME', uso: 'interior' }],
-    ['CAM-A5T', 'Cámara analógica', 'DVR', 'Hikvision 5MP 3K · Tubo exterior', 'Hikvision', 'und', 187, 0, { mp: 5, forma: 'tubo', ref: 'DS-2CE10KF0T-LFS', uso: 'exterior' }],
+    ['CAM-A5T', 'Cámara analógica', 'DVR', 'Hikvision 5MP 3K · Tubo exterior con audio', 'Hikvision', 'und', 187, 0, { mp: 5, forma: 'tubo', ref: 'DS-2CE10KF0T-LFS', uso: 'exterior', audio: true }],
+    ['CAM-A5A', 'Cámara analógica', 'DVR', 'Hikvision 5MP 3K · Domo interior con audio', 'Hikvision', 'und', 125, 1, { mp: 5, forma: 'turret', ref: 'DS-2CE76K0T-LPFS', uso: 'interior', audio: true }],
     ['CAM-A8T', 'Cámara analógica', 'DVR', 'Hikvision 8MP 4K · Domo exterior', 'Hikvision', 'und', 189, 0, { mp: 8, forma: 'turret', ref: 'DS-2CE76U0T-LPF', uso: 'exterior' }],
     ['DVR-04', 'Grabador', 'DVR', 'DVR Hikvision 4 canales · para cámaras 2MP 1080p', 'Hikvision', 'und', 170, 0, { ref: 'DS-7204HGHI-M1' }],
     ['DVR-08', 'Grabador', 'DVR', 'DVR Hikvision 8 canales · para cámaras 2MP 1080p', 'Hikvision', 'und', 216, 0, { ref: 'DS-7208HGHI-M1' }],
@@ -20,19 +22,20 @@
     ['DVR-08H', 'Grabador', 'DVR', 'DVR Hikvision 8 canales · para cámaras hasta 8MP 4K', 'Hikvision', 'und', 480, 1, { ref: 'iDS-7208HUHI-M1/S' }],
     ['DVR-16H', 'Grabador', 'DVR', 'DVR Hikvision 16 canales · para cámaras hasta 8MP 4K', 'Hikvision', 'und', 890, 1, { ref: 'iDS-7216HUHI-M2/S' }],
     // Hikvision IP (van con NVR): 2MP, 4MP y 8MP
-    ['CAM-I2D', 'Cámara IP', 'NVR', 'Hikvision IP 2MP 1080p · Domo interior con micrófono', 'Hikvision', 'und', 199.29, 0, { mp: 2, forma: 'domo', ref: 'DS-2CD1327G2H-LIU', uso: 'interior' }],
-    ['CAM-I2T', 'Cámara IP', 'NVR', 'Hikvision IP 2MP 1080p · Tubo exterior con micrófono', 'Hikvision', 'und', 199, 0, { mp: 2, forma: 'tubo', ref: 'DS-2CD1027G2H-LIU', uso: 'exterior' }],
+    ['CAM-I2D', 'Cámara IP', 'NVR', 'Hikvision IP 2MP 1080p · Domo interior con micrófono', 'Hikvision', 'und', 199.29, 0, { mp: 2, forma: 'domo', ref: 'DS-2CD1327G2H-LIU', uso: 'interior', audio: true }],
+    ['CAM-I2T', 'Cámara IP', 'NVR', 'Hikvision IP 2MP 1080p · Tubo exterior con micrófono', 'Hikvision', 'und', 199, 0, { mp: 2, forma: 'tubo', ref: 'DS-2CD1027G2H-LIU', uso: 'exterior', audio: true }],
     ['CAM-I4D', 'Cámara IP', 'NVR', 'Hikvision IP 4MP 2K · Domo interior', 'Hikvision', 'und', 272.24, 0, { mp: 4, forma: 'domo', ref: 'DS-2CD1143G0E-I', uso: 'interior' }],
     ['CAM-I4T', 'Cámara IP', 'NVR', 'Hikvision IP 4MP 2K · Tubo exterior', 'Hikvision', 'und', 260.21, 0, { mp: 4, forma: 'tubo', ref: 'DS-2CD1043G0-I', uso: 'exterior' }],
-    ['CAM-I4A', 'Cámara IP', 'NVR', 'Hikvision IP 4MP 2K · Tubo exterior con micrófono', 'Hikvision', 'und', 266.2, 0, { mp: 4, forma: 'tubo', ref: 'DS-2CD1043G2-LIU', uso: 'exterior' }],
+    ['CAM-I4A', 'Cámara IP', 'NVR', 'Hikvision IP 4MP 2K · Tubo exterior con micrófono', 'Hikvision', 'und', 266.2, 0, { mp: 4, forma: 'tubo', ref: 'DS-2CD1043G2-LIU', uso: 'exterior', audio: true }],
+    ['CAM-I4DA', 'Cámara IP', 'NVR', 'Hikvision IP 4MP 2K · Domo interior con micrófono', 'Hikvision', 'und', 285, 1, { mp: 4, forma: 'turret', ref: 'DS-2CD1343G2-LIU', uso: 'interior', audio: true }],
     ['CAM-I8T', 'Cámara IP', 'NVR', 'Hikvision IP 8MP 4K · Tubo exterior', 'Hikvision', 'und', 526.73, 0, { mp: 8, forma: 'tubo', ref: 'DS-2CD2183G2-I', uso: 'exterior' }],
     ['NVR-04P', 'Grabador', 'NVR', 'NVR Hikvision 4 canales con PoE · cámaras hasta 8MP', 'Hikvision', 'und', 295.46, 0, { ref: 'DS-7104NI-Q1/4P' }],
     ['NVR-08P', 'Grabador', 'NVR', 'NVR Hikvision 8 canales con PoE · cámaras hasta 8MP', 'Hikvision / HiLook', 'und', 520, 1, { ref: 'DS-7108NI-Q1/8P' }],
     ['SW-08P', 'Red', 'NVR', 'Switch PoE 8 puertos + 2 uplink', 'TP-Link', 'und', 230, 1],
     // WiFi: trabajamos con TP-Link Tapo (C220 adentro, C320WS afuera, C510W giratoria). oculto = no sale al cotizar
-    ['WIFI-C220', 'Cámara WiFi', 'WiFi', 'Tapo C220 4MP 2K · Giratoria 360° interior', 'TP-Link Tapo', 'und', 135, 0, { mp: 4, forma: 'giratoria', ref: 'C220', uso: 'interior' }],
-    ['WIFI-C320', 'Cámara WiFi', 'WiFi', 'Tapo C320WS 4MP 2K · Fija exterior', 'TP-Link Tapo', 'und', 185, 1, { mp: 4, forma: 'tubo', ref: 'C320WS', uso: 'exterior' }],
-    ['WIFI-T510', 'Cámara WiFi', 'WiFi', 'Tapo C510W 2K · Giratoria 360° interior y exterior', 'TP-Link Tapo', 'und', 175, 0, { mp: 3, forma: 'giratoria', ref: 'C510W', uso: 'ambos' }],
+    ['WIFI-C220', 'Cámara WiFi', 'WiFi', 'Tapo C220 4MP 2K · Giratoria 360° interior', 'TP-Link Tapo', 'und', 135, 0, { mp: 4, forma: 'giratoria', ref: 'C220', uso: 'interior', audio: true }],
+    ['WIFI-C320', 'Cámara WiFi', 'WiFi', 'Tapo C320WS 4MP 2K · Fija exterior', 'TP-Link Tapo', 'und', 185, 1, { mp: 4, forma: 'tubo', ref: 'C320WS', uso: 'exterior', audio: true }],
+    ['WIFI-T510', 'Cámara WiFi', 'WiFi', 'Tapo C510W 2K · Giratoria 360° interior y exterior', 'TP-Link Tapo', 'und', 175, 0, { mp: 3, forma: 'giratoria', ref: 'C510W', uso: 'ambos', audio: true }],
     ['SD-064', 'Almacenamiento', 'WiFi', 'Memoria microSD 64 GB · videovigilancia', 'Kingston / Hiksemi', 'und', 40, 1, { gb: 64 }],
     ['SD-128', 'Almacenamiento', 'WiFi', 'Memoria microSD 128 GB · videovigilancia', 'Kingston / Hiksemi', 'und', 65, 1, { gb: 128 }],
     ['SD-256', 'Almacenamiento', 'WiFi', 'Memoria microSD 256 GB · videovigilancia', 'Kingston / Hiksemi', 'und', 120, 1, { gb: 256 }],
@@ -124,6 +127,11 @@
           wifi: { 3: { interior: 'WIFI-C220', exterior: 'WIFI-C320' } },
           dvr: { 2: { interior: 'CAM-A2D', exterior: 'CAM-A2T' }, 5: { interior: 'CAM-A5D', exterior: 'CAM-A5T' }, 8: { interior: 'CAM-A8T', exterior: 'CAM-A8T' } },
           nvr: { 2: { interior: 'CAM-I2D', exterior: 'CAM-I2T' }, 4: { interior: 'CAM-I4D', exterior: 'CAM-I4T' }, 8: { interior: 'CAM-I8T', exterior: 'CAM-I8T' } }
+        },
+        // con audio: el modelo con micrófono equivalente (en 8MP no hay: se usa el normal y la app avisa)
+        modelosAudio: {
+          dvr: { 2: { interior: 'CAM-A2A', exterior: 'CAM-A2TA' }, 5: { interior: 'CAM-A5A', exterior: 'CAM-A5T' } },
+          nvr: { 2: { interior: 'CAM-I2D', exterior: 'CAM-I2T' }, 4: { interior: 'CAM-I4DA', exterior: 'CAM-I4A' } }
         },
         resolucionDefecto: { wifi: 3, dvr: 2, nvr: 2 },
         wifi: { metrosIncluidos: 2, cableMetro: 'CAB-W1', caja: 'siempre', cajaCod: 'ACC-10', memoria: 'SD-064', gbDia: 10, repetidor: true, repetidorCod: 'ACC-09' },

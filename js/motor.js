@@ -15,11 +15,16 @@
 
   /* Modelo de cámara por defecto según sistema, resolución y lugar (domo adentro, tubo afuera) */
   function resoluciones(sistema, reglas) { return Object.keys(reglas.modelos[sistema]).map(Number); }
-  function modeloPorDefecto(sistema, lugar, reglas, res) {
+  function modeloPorDefecto(sistema, lugar, reglas, res, audio) {
     const tabla = reglas.modelos[sistema];
     const r = res && tabla[res] ? res : reglas.resolucionDefecto[sistema];
-    return lugar === 'exterior' ? tabla[r].exterior : tabla[r].interior;
+    // con audio: el modelo con micrófono de esa resolución, si existe (si no, el normal y un aviso)
+    const conAudio = audio && reglas.modelosAudio && reglas.modelosAudio[sistema] && reglas.modelosAudio[sistema][r];
+    const t = conAudio || tabla[r];
+    return lugar === 'exterior' ? t.exterior : t.interior;
   }
+  /* ¿Hay modelos con audio para este sistema y resolución? */
+  const hayAudio = (sistema, reglas, res) => !!(reglas.modelosAudio && reglas.modelosAudio[sistema] && reglas.modelosAudio[sistema][res || reglas.resolucionDefecto[sistema]]);
 
   /* Categoría de cámara que corresponde a cada sistema */
   const CAT_CAMARA = { wifi: 'Cámara WiFi', dvr: 'Cámara analógica', nvr: 'Cámara IP' };
@@ -33,7 +38,7 @@
     const cams = (cot.camaras || []).filter(c => c);
     const porMP = {};
     const gbDia = cams.reduce((a, c) => {
-      const mp = (item(c.modelo || modeloPorDefecto(cot.sistema, c.lugar, R, cot.resolucion)) || {}).mp || 2;
+      const mp = (item(c.modelo || modeloPorDefecto(cot.sistema, c.lugar, R, cot.resolucion, cot.audio)) || {}).mp || 2;
       porMP[mp] = (porMP[mp] || 0) + 1;
       return a + (R.grabacion.gbDiaMP[mp] || R.grabacion.gbDiaMP[2]);
     }, 0);
@@ -88,7 +93,13 @@
     // 1. Cámaras (cada una con su modelo)
     cams.forEach((c, i) => {
       const nom = c.nombre || 'Cámara ' + (i + 1);
-      add('equipos', c.modelo || modeloPorDefecto(sis, c.lugar, R, cot.resolucion), 1, nom + (c.lugar === 'exterior' ? ' (exterior)' : ' (interior)'));
+      add('equipos', c.modelo || modeloPorDefecto(sis, c.lugar, R, cot.resolucion, cot.audio), 1, nom + (c.lugar === 'exterior' ? ' (exterior)' : ' (interior)'));
+    });
+
+    // el cliente pidió audio: avisar si alguna cámara quedó con un modelo sin micrófono
+    if (cot.audio) cams.forEach((c, i) => {
+      const it = item(c.modelo || modeloPorDefecto(sis, c.lugar, R, cot.resolucion, true));
+      if (it && !it.audio) avisos.push({ nivel: 'warn', cam: i, texto: (c.nombre || 'Cámara ' + (i + 1)) + ': ' + it.desc + ' no graba audio. Elige un modelo «con audio» o baja la resolución.' });
     });
 
     if (sis === 'wifi') {
@@ -145,7 +156,7 @@
       const libres = canales > necesarios ? ' · quedan ' + plural(canales - n, 'canal libre', 'canales libres') + ' para agregar cámaras después' : '';
       if (sis === 'dvr') {
         // un DVR "1080p Lite" solo graba cámaras de 2MP: si hay alguna de más resolución, va el DVR 5MP/8MP
-        const mpMax = Math.max(...cams.map(c => (item(c.modelo || modeloPorDefecto(sis, c.lugar, R, cot.resolucion)) || {}).mp || 2));
+        const mpMax = Math.max(...cams.map(c => (item(c.modelo || modeloPorDefecto(sis, c.lugar, R, cot.resolucion, cot.audio)) || {}).mp || 2));
         const alto = mpMax > 2 ? 'H' : '';
         add('equipos', (canales === 4 ? 'DVR-04' : canales === 8 ? 'DVR-08' : 'DVR-16') + alto, 1, plural(n, 'cámara') + ' → grabador de ' + canales + ' canales' + (alto ? ' que acepta cámaras de ' + mpMax + 'MP' : ' para cámaras de 2MP') + libres);
         if (n > 16) avisos.push({ nivel: 'bad', texto: 'Más de 16 cámaras: necesitas un segundo grabador. Cotízalo aparte.' });
@@ -231,5 +242,5 @@
   function fmt(n) { return Number(n).toLocaleString('es-PE', { maximumFractionDigits: 1 }); }
   function plural(n, uno, varios) { return n + ' ' + (n === 1 ? uno : (varios || uno + 's')); }
 
-  SC.motor = { OPC_CANALES, canalesNecesarios, canalesGrabador, calcular, planGrabacion, textoDias, precioVenta, modeloPorDefecto, resoluciones, SISTEMAS, CAT_CAMARA, IGV, r2, fmt };
+  SC.motor = { hayAudio, OPC_CANALES, canalesNecesarios, canalesGrabador, calcular, planGrabacion, textoDias, precioVenta, modeloPorDefecto, resoluciones, SISTEMAS, CAT_CAMARA, IGV, r2, fmt };
 })();

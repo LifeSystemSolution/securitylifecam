@@ -8,9 +8,9 @@
   const DISTRITOS = ['Ate', 'Barranco', 'Breña', 'Carabayllo', 'Chorrillos', 'Comas', 'Independencia', 'Jesús María', 'La Molina', 'La Victoria', 'Lince', 'Los Olivos', 'Lurín', 'Magdalena', 'Miraflores', 'Pueblo Libre', 'Puente Piedra', 'Rímac', 'San Borja', 'San Isidro', 'San Juan de Lurigancho', 'San Juan de Miraflores', 'San Martín de Porres', 'San Miguel', 'Santa Anita', 'Surco', 'Surquillo', 'Villa El Salvador', 'Villa María del Triunfo', 'Callao'];
 
   let uid = 0;
-  const nuevaCam = (sistema, base, res) => {
+  const nuevaCam = (sistema, base, res, audio) => {
     const lugar = (base && base.lugar) || 'interior';
-    return { id: 'n' + Date.now().toString(36) + (uid++), nombre: (base && base.nombre) || '', lugar, metros: base && base.metros != null ? base.metros : '', senal: 'buena', altura: false, modelo: M.modeloPorDefecto(sistema, lugar, SC.store.db.ajustes.reglas, res) };
+    return { id: 'n' + Date.now().toString(36) + (uid++), nombre: (base && base.nombre) || '', lugar, metros: base && base.metros != null ? base.metros : '', senal: 'buena', altura: false, modelo: M.modeloPorDefecto(sistema, lugar, SC.store.db.ajustes.reglas, res, audio) };
   };
   function borradorVacio() {
     const R = SC.store.db.ajustes.reglas;
@@ -35,7 +35,7 @@
     if (params.get('sim')) { db.borrador = borradorEjemplo(); SC.store.save(); history.replaceState(null, '', location.pathname + location.search + '#/cotizar'); SC.ui.toast('Visita de ejemplo cargada: Bodega Don Lucho, 4 cámaras', 'info'); }
     else if (params.get('id')) {
       const c = SC.store.cot(params.get('id'));
-      if (c) { db.borrador = JSON.parse(JSON.stringify({ id: c.id, sistema: c.sistema, resolucion: c.resolucion, memoria: c.memoria, cliente: c.cliente, camaras: c.camaras, diasGrabacion: c.diasGrabacion, canales: c.canales || 0, extras: c.extras || [], descuentoPct: c.descuentoPct, notas: c.notas })); SC.store.save(); }
+      if (c) { db.borrador = JSON.parse(JSON.stringify({ id: c.id, sistema: c.sistema, resolucion: c.resolucion, memoria: c.memoria, cliente: c.cliente, camaras: c.camaras, diasGrabacion: c.diasGrabacion, canales: c.canales || 0, audio: !!c.audio, extras: c.extras || [], descuentoPct: c.descuentoPct, notas: c.notas })); SC.store.save(); }
       history.replaceState(null, '', location.pathname + location.search + '#/cotizar');
     } else if (params.get('nueva')) {
       history.replaceState(null, '', location.pathname + location.search + '#/cotizar');
@@ -69,6 +69,13 @@
     const res = b.resolucion || R.resolucionDefecto[sis];
     const calidad = sis === 'wifi' ? '' : '<div class="calidad"><span class="lbl">Calidad de imagen <small>(cambia el modelo de todas las cámaras: domo adentro, tubo afuera)</small></span><div class="seg" role="group" aria-label="Calidad de imagen">' +
       M.resoluciones(sis, R).map(r => '<button type="button" data-res="' + r + '" aria-pressed="' + (r === Number(res)) + '"><b>' + RES_TXT[r][0] + '</b><small>' + RES_TXT[r][1] + '</small></button>').join('') + '</div></div>';
+    // audio: cámaras con micrófono para escuchar lo que pasa (las Tapo WiFi ya lo traen)
+    const hay = M.hayAudio(sis, R, res);
+    const audio = sis === 'wifi'
+      ? '<p class="sis-nota">' + icon('info') + '<span><b>Con audio de dos vías:</b> las cámaras Tapo traen micrófono y parlante. Desde el celular se escucha y se puede hablar.</span></p>'
+      : '<div class="calidad"><span class="lbl">Audio <small>(¿el cliente quiere escuchar lo que pasa?)</small></span><div class="seg" role="group" aria-label="Audio">' +
+        '<button type="button" data-audio="0" aria-pressed="' + !b.audio + '"><b>Sin audio</b><small>solo imagen</small></button>' +
+        '<button type="button" data-audio="1" aria-pressed="' + !!b.audio + '"' + (hay ? '' : ' disabled title="No hay modelos con audio en ' + RES_TXT[res][0] + '"') + '><b>Con audio</b><small>' + (hay ? 'cámaras con micrófono' : 'no hay en ' + RES_TXT[res][0]) + '</small></button></div></div>';
     const memorias = db.catalogo.filter(i => i.cat === 'Almacenamiento' && i.gb);
     const memSel = b.memoria || R.wifi.memoria;
     const memoria = sis !== 'wifi' ? '' : '<div class="base">' + SC.illus('sd', 40) + '<div><b>Memoria de cada cámara</b><span>Mientras más grande, más días de grabación antes de grabar encima.</span></div><div class="seg" role="group" aria-label="Memoria por cámara">' +
@@ -80,7 +87,7 @@
       (editando ? '<p class="editando">' + icon('edit') + 'Estás editando <b>' + esc(editando.num) + '</b> · ' + esc(editando.cliente.nombre) + ' <button type="button" class="btn btn-ghost btn-sm" data-act="soltar">Hacer una nueva</button></p>' : '') +
       '<div class="cot">' +
       '<div class="cot-main">' +
-      '<section class="paso" aria-labelledby="p-sis"><div class="paso-h"><h2 id="p-sis">' + paso(1) + 'Tipo de sistema</h2><a class="btn btn-ghost btn-sm" href="img/sistemas-camaras.png" target="_blank" rel="noopener">' + icon('eye') + 'Mostrar al cliente: ¿WiFi, DVR o NVR?</a></div><div class="sistemas" role="radiogroup" aria-labelledby="p-sis">' + sistemas + '</div>' + nota + calidad + '</section>' +
+      '<section class="paso" aria-labelledby="p-sis"><div class="paso-h"><h2 id="p-sis">' + paso(1) + 'Tipo de sistema</h2><a class="btn btn-ghost btn-sm" href="img/sistemas-camaras.png" target="_blank" rel="noopener">' + icon('eye') + 'Mostrar al cliente: ¿WiFi, DVR o NVR?</a></div><div class="sistemas" role="radiogroup" aria-labelledby="p-sis">' + sistemas + '</div>' + nota + calidad + audio + '</section>' +
 
       '<section class="paso" aria-labelledby="p-cli"><h2 id="p-cli">' + paso(2) + 'Cliente</h2><div class="campos">' +
       campo('Nombre o negocio', '<input name="c-nombre" data-cli="nombre" autocomplete="off" value="' + esc(b.cliente.nombre) + '" placeholder="Ej.: Bodega San Martín">', '', 'err-nombre') +
@@ -250,17 +257,23 @@
         if (t.dataset.sis === B.sistema) return;
         B.sistema = t.dataset.sis;
         B.resolucion = db.ajustes.reglas.resolucionDefecto[B.sistema];
-        B.camaras.forEach(c => { c.modelo = M.modeloPorDefecto(B.sistema, c.lugar, db.ajustes.reglas, B.resolucion); c.senal = c.senal || 'buena'; });
+        B.camaras.forEach(c => { c.modelo = M.modeloPorDefecto(B.sistema, c.lugar, db.ajustes.reglas, B.resolucion, B.audio); c.senal = c.senal || 'buena'; });
         SC.store.save(); pintar(el);
         el.querySelector('[data-sis="' + B.sistema + '"]').focus();
         return;
       }
       if (t.dataset.res) {
         B.resolucion = Number(t.dataset.res);
-        B.camaras.forEach(c => { c.modelo = M.modeloPorDefecto(B.sistema, c.lugar, db.ajustes.reglas, B.resolucion); });
+        B.camaras.forEach(c => { c.modelo = M.modeloPorDefecto(B.sistema, c.lugar, db.ajustes.reglas, B.resolucion, B.audio); });
         SC.store.save(); pintar(el); el.querySelector('[data-res="' + B.resolucion + '"]').focus(); return;
       }
       if (t.dataset.mem) { B.memoria = t.dataset.mem; SC.store.save(); el.querySelectorAll('[data-mem]').forEach(x => x.setAttribute('aria-pressed', x === t)); pintarResumen(el); return; }
+      if (t.dataset.audio) {
+        B.audio = t.dataset.audio === '1';
+        // cambia el modelo de todas las cámaras al equivalente con (o sin) micrófono
+        B.camaras.forEach(c => { c.modelo = M.modeloPorDefecto(B.sistema, c.lugar, db.ajustes.reglas, B.resolucion, B.audio); });
+        SC.store.save(); pintar(el); const f = el.querySelector('[data-audio="' + t.dataset.audio + '"]'); if (f) f.focus(); return;
+      }
       if (t.dataset.canales) { B.canales = Number(t.dataset.canales); SC.store.save(); pintarResumen(el); const f = el.querySelector('[data-canales="' + B.canales + '"]'); if (f) f.focus(); return; }
       if (t.dataset.dias) { B.diasGrabacion = Number(t.dataset.dias); SC.store.save(); pintarResumen(el); const f = el.querySelector('[data-dias="' + B.diasGrabacion + '"]'); if (f) f.focus(); return; }
       const xl = t.closest('.ext');
@@ -274,7 +287,7 @@
         if (t.hasAttribute('data-xquitar')) { B.extras.splice(i, 1); SC.store.save(); pintarExtras(el); pintarResumen(el); const s = el.querySelector('[data-xadd]'); if (s) s.focus(); return; }
       }
       const x = camDe(t);
-      if (x && t.dataset.lugar) { x.c.lugar = t.dataset.lugar; x.c.modelo = M.modeloPorDefecto(B.sistema, x.c.lugar, db.ajustes.reglas, B.resolucion); SC.store.save(); x.li.outerHTML = camHTML(x.c, x.i, B.sistema, B.camaras.length); pintarResumen(el); return; }
+      if (x && t.dataset.lugar) { x.c.lugar = t.dataset.lugar; x.c.modelo = M.modeloPorDefecto(B.sistema, x.c.lugar, db.ajustes.reglas, B.resolucion, B.audio); SC.store.save(); x.li.outerHTML = camHTML(x.c, x.i, B.sistema, B.camaras.length); pintarResumen(el); return; }
       if (x && t.dataset.senal) { x.c.senal = t.dataset.senal; SC.store.save(); x.li.querySelectorAll('[data-senal]').forEach(s => s.setAttribute('aria-pressed', s === t)); pintarResumen(el); return; }
       if (x && t.dataset.paso) {
         const v = Math.max(0, (Number(x.c.metros) || 0) + Number(t.dataset.paso));
@@ -283,7 +296,7 @@
       const act = t.dataset.act;
       if (act === 'agregar') {
         const ult = B.camaras[B.camaras.length - 1];
-        B.camaras.push(nuevaCam(B.sistema, { lugar: ult ? ult.lugar : 'interior' }, B.resolucion));
+        B.camaras.push(nuevaCam(B.sistema, { lugar: ult ? ult.lugar : 'interior' }, B.resolucion, B.audio));
         SC.store.save(); pintar(el);
         const ins = el.querySelectorAll('.cam-nom'); ins[ins.length - 1].focus();
         return;
@@ -347,7 +360,7 @@
     const res = M.calcular(B, db);
     const ahora = Date.now();
     let cot = B.id ? SC.store.cot(B.id) : null;
-    const datos = JSON.parse(JSON.stringify({ sistema: B.sistema, resolucion: B.resolucion, memoria: B.memoria, cliente: B.cliente, camaras: B.camaras.map(c => Object.assign({}, c, { metros: Number(c.metros) || 0 })), diasGrabacion: B.diasGrabacion, canales: B.canales || 0, extras: (B.extras || []).filter(z => Number(z.cant) > 0 && (z.cod !== 'OTRO' || Number(z.precio) > 0)), descuentoPct: B.descuentoPct, notas: B.notas }));
+    const datos = JSON.parse(JSON.stringify({ sistema: B.sistema, resolucion: B.resolucion, memoria: B.memoria, cliente: B.cliente, camaras: B.camaras.map(c => Object.assign({}, c, { metros: Number(c.metros) || 0 })), diasGrabacion: B.diasGrabacion, canales: B.canales || 0, audio: !!B.audio, extras: (B.extras || []).filter(z => Number(z.cant) > 0 && (z.cod !== 'OTRO' || Number(z.precio) > 0)), descuentoPct: B.descuentoPct, notas: B.notas }));
     if (cot) {
       Object.assign(cot, datos, { actualizado: ahora, total: res.t.total });
       SC.store.log('Editó una cotización', cot.num + ' · ' + cot.cliente.nombre + ' · ' + soles(cot.total));

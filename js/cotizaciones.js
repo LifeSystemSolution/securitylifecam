@@ -83,7 +83,7 @@
       '<section class="h-cli"><div><span>Cliente</span><b>' + esc(c.cliente.nombre) + '</b>' + (c.cliente.contacto ? '<span>Atención: ' + esc(c.cliente.contacto) + '</span>' : '') + '</div>' +
       '<div><span>Lugar de instalación</span><b>' + esc([c.cliente.direccion, c.cliente.distrito].filter(Boolean).join(', ') || 'Por confirmar') + '</b>' + (c.cliente.telefono ? '<span>Celular ' + esc(c.cliente.telefono) + '</span>' : '') + '</div></section>' +
 
-      '<section class="h-sis">' + SC.illus(M.SISTEMAS[c.sistema].ill, 44) + '<div><b>Sistema ' + M.SISTEMAS[c.sistema].nombre + ' · ' + plural(c.camaras.length, 'cámara') + (c.sistema !== 'wifi' ? ' · ' + M.textoDias(c.diasGrabacion) + ' de grabación (disco ' + ((M.planGrabacion(c, db, c.diasGrabacion).disco || {}).tb || '?') + ' TB)' : '') + '</b><span>' + esc(term[0] || '') + '</span></div></section>' +
+      '<section class="h-sis">' + SC.illus(M.SISTEMAS[c.sistema].ill, 44) + '<div><b>Sistema ' + M.SISTEMAS[c.sistema].nombre + ' · ' + plural(c.camaras.length, 'cámara') + (c.audio || c.sistema === 'wifi' ? ' con audio' : '') + (c.sistema !== 'wifi' ? ' · ' + M.textoDias(c.diasGrabacion) + ' de grabación (disco ' + ((M.planGrabacion(c, db, c.diasGrabacion).disco || {}).tb || '?') + ' TB)' : '') + '</b><span>' + esc(term[0] || '') + '</span></div></section>' +
 
       '<section class="h-puntos"><h3>Puntos de cámara</h3><ol>' + c.camaras.map((k, i) => '<li><b>' + esc(k.nombre || 'Cámara ' + (i + 1)) + '</b><span>' + (k.lugar === 'exterior' ? 'Exterior' : 'Interior') + ' · ' + num(k.metros) + ' m ' + (c.sistema === 'wifi' ? 'al tomacorriente' : 'desde la base') + (k.altura ? ' · en altura' : '') + '</span></li>').join('') + '</ol></section>' +
 
@@ -109,7 +109,7 @@
       if (a === 'perder') perder(c);
       if (a === 'reabrir') { c.estado = 'enviada'; delete c.cerrado; delete c.motivo; SC.store.log('Volvió a pendiente', c.num); SC.store.save(); SC.refrescar(); }
       if (a === 'duplicar') {
-        SC.store.db.borrador = JSON.parse(JSON.stringify({ sistema: c.sistema, resolucion: c.resolucion, memoria: c.memoria, cliente: c.cliente, camaras: c.camaras, diasGrabacion: c.diasGrabacion, canales: c.canales || 0, extras: c.extras || [], descuentoPct: c.descuentoPct, notas: c.notas }));
+        SC.store.db.borrador = JSON.parse(JSON.stringify({ sistema: c.sistema, resolucion: c.resolucion, memoria: c.memoria, cliente: c.cliente, camaras: c.camaras, diasGrabacion: c.diasGrabacion, canales: c.canales || 0, audio: !!c.audio, extras: c.extras || [], descuentoPct: c.descuentoPct, notas: c.notas }));
         SC.store.save(); SC.ui.toast('Copia lista para editar'); SC.ir('cotizar');
       }
     });

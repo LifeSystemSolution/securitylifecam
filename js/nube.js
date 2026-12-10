@@ -81,7 +81,7 @@
 
   function filaCatalogo(i, ajustes) {
     const extra = {};
-    ['mp', 'forma', 'uso', 'ref', 'tb', 'gb', 'oculto'].forEach(k => { if (i[k] != null) extra[k] = i[k]; });
+    ['mp', 'forma', 'uso', 'ref', 'tb', 'gb', 'oculto', 'audio'].forEach(k => { if (i[k] != null) extra[k] = i[k]; });
     return { empresa_id: empresaId, cod: i.cod, cat: i.cat, sis: i.sis || '', descr: i.desc, marca: i.marca || '', und: i.und, precio: SC.motor.precioVenta(i, ajustes), est: !!i.est, extra };
   }
 
