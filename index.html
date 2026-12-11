@@ -10,10 +10,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/base.css?v=44">
-  <link rel="stylesheet" href="css/app.css?v=44">
-  <link rel="stylesheet" href="css/landing.css?v=44">
+  <link rel="stylesheet" href="css/base.css?v=46">
+  <link rel="stylesheet" href="css/app.css?v=46">
+  <link rel="stylesheet" href="css/landing.css?v=46">
   <script>try{document.documentElement.dataset.theme=localStorage.getItem('slc-tema')||'light'}catch(e){}</script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-7KMKZ8F317"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-7KMKZ8F317');</script>
 </head>
 <body class="landing">
   <header class="l-top">
@@ -21,7 +23,8 @@
     <nav class="l-nav" aria-label="Secciones">
       <a href="#como">Cómo funciona</a>
       <a href="#sistemas">WiFi, DVR o NVR</a>
-      <a href="#modulos">Qué incluye</a>
+      <a href="#planes">Planes</a>
+      <a href="web.html">Web de ejemplo</a>
       <a href="#demo">Probar demo</a>
     </nav>
     <button type="button" class="btn btn-ghost btn-icon btn-sm" id="btn-tema" aria-label="Cambiar tema"></button>
@@ -70,15 +73,15 @@
       <ol class="pasos">
         <li>
           <div class="p-t"><span class="p-n num">1</span><h3>Elige el sistema y mide</h3><p>Por cada cámara: dónde va, si es interior o exterior y los metros hasta la base o el tomacorriente. La cinta te avisa si un tramo pasa el límite.</p></div>
-          <figure><img src="img/capturas/cotizar.png?v=44" alt="Pantalla de nueva cotización con cuatro cámaras y sus metros" width="1440" height="900" loading="lazy"></figure>
+          <figure><img src="img/capturas/cotizar.png?v=46" alt="Pantalla de nueva cotización con cuatro cámaras y sus metros" width="1440" height="900" loading="lazy"></figure>
         </li>
         <li>
           <div class="p-t"><span class="p-n num">2</span><h3>Revisa el porqué de cada línea</h3><p>"64 m medidos + 10 % de holgura = 71 m → 1 caja de 305 m". El total con IGV se actualiza mientras escribes.</p></div>
-          <figure><img src="img/capturas/resumen.png?v=44" alt="Detalle de materiales con la explicación del cálculo del cable" width="1440" height="900" loading="lazy"></figure>
+          <figure><img src="img/capturas/resumen.png?v=46" alt="Detalle de materiales con la explicación del cálculo del cable" width="1440" height="900" loading="lazy"></figure>
         </li>
         <li>
           <div class="p-t"><span class="p-n num">3</span><h3>Envía la cotización</h3><p>Documento listo para imprimir o mandar por WhatsApp, con los términos que corresponden al sistema que eligió el cliente.</p></div>
-          <figure><img src="img/capturas/documento.png?v=44" alt="Cotización lista para el cliente con totales e IGV" width="1440" height="900" loading="lazy"></figure>
+          <figure><img src="img/capturas/documento.png?v=46" alt="Cotización lista para el cliente con totales e IGV" width="1440" height="900" loading="lazy"></figure>
         </li>
       </ol>
     </section>
@@ -96,16 +99,11 @@
       </div>
     </section>
 
-    <section class="modulos" id="modulos" aria-labelledby="mod-t">
-      <h2 id="mod-t">Qué incluye</h2>
-      <dl class="mod-l">
-        <div><dt>Cotizador por metros</dt><dd>WiFi, DVR y NVR con sus reglas: metros incluidos, holgura de cable, canaleta, límites por tramo, disco según los días de grabación.</dd></div>
-        <div><dt>Cotización para el cliente</dt><dd>Lista para imprimir o guardar en PDF, con IGV, validez, puntos de cámara, términos y espacio para la firma.</dd></div>
-        <div><dt>Seguimiento</dt><dd>Enviadas, aceptadas y perdidas. Te avisa a quién llamar cuando pasan 3 días sin respuesta.</dd></div>
-        <div><dt>Catálogo de precios</dt><dd>Tus costos, tu margen y el precio de venta. Marca los precios estimados para que los confirmes con tu proveedor.</dd></div>
-        <div><dt>Dos roles</dt><dd>El técnico cotiza y no ve costos ni ganancia. La dueña ve todo y cambia las reglas sin programar.</dd></div>
-        <div><dt>Reportes</dt><dd>Cotizado, vendido, tasa de cierre, ganancia y motivos de pérdida, con exportación a Excel.</dd></div>
-      </dl>
+    <section class="planes" id="planes" aria-labelledby="plan-t">
+      <h2 id="plan-t">Tres planes, o arma el tuyo</h2>
+      <p class="sec-lead">Cada plan se puede probar completo ahora mismo. El precio depende de cuántos técnicos tengas, por eso lo conversamos por WhatsApp.</p>
+      <div class="l-planes" id="planes-lista"></div>
+      <div class="l-arma" id="arma"></div>
     </section>
 
     <section class="calc" aria-labelledby="calc-t">
@@ -124,10 +122,9 @@
 
     <section class="demo" id="demo" aria-labelledby="demo-t">
       <h2 id="demo-t">Pruébalo ahora</h2>
-      <div class="demo-roles">
-        <a class="demo-r" href="app.html?demo=tecnico#/cotizar?sim=1"><i id="ill-tec"></i><span><b>Técnico</b><span>Abre una visita de ejemplo con 4 cámaras y cotiza.</span></span></a>
-        <a class="demo-r" href="app.html?demo=dueno"><i id="ill-due"></i><span><b>Dueña</b><span>Ve lo que espera respuesta, los reportes, los precios y las reglas.</span></span></a>
-      </div>
+      <div class="l-plan-sel" id="plan-sel" role="group" aria-label="Plan para probar"></div>
+      <div class="demo-roles" id="roles"></div>
+      <p class="demo-cuenta">¿Ya tienes cuenta? <a href="app.html?login=1">Inicia sesión con tu correo</a> y verás las cotizaciones de tu empresa.</p>
       <div class="simulado">
         <h3>Qué es simulado en la demo</h3>
         <p>La empresa, los clientes y las cotizaciones son ficticios. El envío por WhatsApp no sale del navegador. Los precios son de referencia de tiendas de Lima (noviembre 2026) y los marcados como estimados deben confirmarse con tu proveedor. Todo se guarda solo en este navegador.</p>
@@ -146,10 +143,11 @@
     <span>Un producto de LifeSystem Solution · Lima, Perú</span>
   </footer>
 
-  <script src="js/icons.js?v=44"></script>
-  <script src="js/motor.js?v=44"></script>
-  <script src="js/seed.js?v=44"></script>
-  <script src="js/ui.js?v=44"></script>
-  <script src="js/landing.js?v=44"></script>
+  <script src="js/icons.js?v=46"></script>
+  <script src="js/planes.js?v=46"></script>
+  <script src="js/motor.js?v=46"></script>
+  <script src="js/seed.js?v=46"></script>
+  <script src="js/ui.js?v=46"></script>
+  <script src="js/landing.js?v=46"></script>
 </body>
 </html>

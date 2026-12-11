@@ -102,11 +102,52 @@
     document.getElementById('btn-tema').onclick = () => tema(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
     document.getElementById('l-logo').innerHTML = logo;
     document.getElementById('pie-logo').innerHTML = logo;
-    [['ill-wifi', 'wifi', 36], ['ill-dvr', 'dvr', 36], ['ill-nvr', 'nvr', 36], ['ill-tec', 'mano', 52], ['ill-due', 'monitor', 52]].forEach(x => { const el = document.getElementById(x[0]); if (el) el.outerHTML = SC.illus(x[1], x[2]); });
+    [['ill-wifi', 'wifi', 36], ['ill-dvr', 'dvr', 36], ['ill-nvr', 'nvr', 36]].forEach(x => { const el = document.getElementById(x[0]); if (el) el.outerHTML = SC.illus(x[1], x[2]); });
     const msg = encodeURIComponent('Hola, vi la demo de SecurityLifeCam y quiero el cotizador de cámaras para mi negocio.');
     document.querySelectorAll('[data-wsp]').forEach(a => { a.href = 'https://wa.me/' + WSP + '?text=' + msg; a.target = '_blank'; a.rel = 'noopener'; });
     widget();
     calculadora();
+    planes();
+  }
+
+  /* ===== Planes, "arma tu plan" y probar por rol ===== */
+  function planes() {
+    const P = SC.planes, icon = SC.icon, orden = ['basico', 'control', 'completo'];
+    const wa = t => 'https://wa.me/' + WSP + '?text=' + encodeURIComponent(t);
+    document.getElementById('planes-lista').innerHTML = orden.map((k, i) => {
+      const p = P.PLANES[k];
+      const nuevos = i === 0 ? p.mods : p.mods.filter(m => !P.PLANES[orden[i - 1]].mods.includes(m));
+      return '<article class="l-plan' + (k === 'control' ? ' l-plan-dest' : '') + '"><h3>' + esc(p.nombre) + '</h3><p class="l-plan-para">' + esc(p.para) + '</p>' +
+        '<ul>' + (i ? '<li class="mas">' + icon('check') + 'Todo lo del plan ' + esc(P.PLANES[orden[i - 1]].nombre) + '</li>' : '') + nuevos.map(m => '<li>' + icon('check') + '<span><b>' + esc(P.MODULOS[m].nombre) + '</b><small>' + esc(P.MODULOS[m].desc) + '</small></span></li>').join('') + '</ul>' +
+        '<div class="l-plan-acc"><a class="btn ' + (k === 'control' ? 'btn-primary' : 'btn-dark') + '" href="app.html?plan=' + k + '">Probar ' + esc(p.nombre) + '</a><a class="btn btn-ghost" target="_blank" rel="noopener" href="' + wa('Hola, quiero cotizar SecurityLifeCam plan ' + p.nombre + ' para mi negocio de cámaras.') + '">Cotizar</a></div></article>';
+    }).join('');
+    const arma = document.getElementById('arma');
+    const nFijos = Object.keys(P.MODULOS).filter(m => P.MODULOS[m].fijo).length;
+    arma.innerHTML = '<div class="l-arma-h"><h3>Arma tu plan</h3><p class="muted">Marca solo los módulos que necesitas. Los ' + nFijos + ' primeros vienen siempre.</p></div><div class="l-am-lista">' +
+      Object.keys(P.MODULOS).map(m => '<label class="l-am' + (P.MODULOS[m].fijo ? ' fijo' : '') + '"><input type="checkbox" value="' + m + '"' + (P.PLANES.basico.mods.includes(m) ? ' checked' : '') + (P.MODULOS[m].fijo ? ' disabled' : '') + '><span><b>' + esc(P.MODULOS[m].nombre) + '</b><small>' + esc(P.MODULOS[m].desc) + '</small></span></label>').join('') +
+      '</div><div class="l-arma-f"><span data-n class="num"></span><a class="btn btn-primary" data-probar>Probar mi plan</a><a class="btn btn-line" data-wa target="_blank" rel="noopener">' + icon('whatsapp') + 'Cotizar este plan</a></div>';
+    function armaAct() {
+      const mods = [...arma.querySelectorAll('input:checked')].map(x => x.value);
+      arma.querySelector('[data-n]').textContent = SC.ui.plural(mods.length, 'módulo elegido', 'módulos elegidos');
+      arma.querySelector('[data-probar]').href = 'app.html?plan=custom&mods=' + mods.join(',');
+      arma.querySelector('[data-wa]').href = wa('Hola, quiero cotizar SecurityLifeCam con estos módulos: ' + mods.map(m => P.MODULOS[m].nombre).join(', ') + '.');
+    }
+    arma.querySelectorAll('input').forEach(x => x.onchange = armaAct);
+    armaAct();
+
+    const ROLES_L = [
+      ['tecnico', 'Técnico', 'Abre una visita de ejemplo con 4 cámaras y cotiza. No ve costos ni ganancia.', 'mano', () => 'cotizar?sim=1'],
+      ['dueno', 'Dueña', 'Ve lo cotizado y lo ganado, edita precios y reglas.', 'monitor', k => (P.PLANES[k].mods.includes('inicio') ? 'inicio' : 'cotizaciones')]
+    ];
+    let planSel = 'completo';
+    const selEl = document.getElementById('plan-sel'), rolesEl = document.getElementById('roles');
+    selEl.innerHTML = orden.map(k => '<button type="button" data-p="' + k + '">Plan ' + P.PLANES[k].nombre + '</button>').join('');
+    function pintarRoles() {
+      selEl.querySelectorAll('[data-p]').forEach(b => { b.classList.toggle('on', b.dataset.p === planSel); b.setAttribute('aria-pressed', b.dataset.p === planSel); });
+      rolesEl.innerHTML = ROLES_L.map(r => '<a class="demo-r" href="app.html?plan=' + planSel + '&demo=' + r[0] + '#/' + r[4](planSel) + '">' + SC.illus(r[3], 52) + '<span><b>' + r[1] + '</b><span>' + r[2] + '</span></span></a>').join('');
+    }
+    selEl.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { planSel = b.dataset.p; pintarRoles(); });
+    pintarRoles();
   }
   document.addEventListener('DOMContentLoaded', init);
 })();

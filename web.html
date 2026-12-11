@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vigila Seguro · Instalación de cámaras de seguridad en Lima</title>
+  <meta name="description" content="Instalamos cámaras WiFi, DVR y NVR en casas y negocios de Lima. Arma tu sistema, mira un precio de referencia y pide la visita técnica.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --azul: #0f2a44; --azul-2: #163a5c; --ambar: #f2a900; --ambar-h: #d99700; --tinta: #14202b; --tinta-2: #3d4a56; --tinta-3: #5d6873; --linea: #dfe3e8; --fondo: #ffffff; --fondo-2: #f3f5f7; --ok: #15803d; --r: 10px; }
+    * { box-sizing: border-box; margin: 0; }
+    body { font-family: 'Barlow', system-ui, sans-serif; font-size: 17px; line-height: 1.5; color: var(--tinta); background: var(--fondo); -webkit-font-smoothing: antialiased; }
+    h1, h2, h3 { font-family: 'Barlow Condensed', 'Barlow', sans-serif; line-height: 1.05; letter-spacing: -0.01em; }
+    a { color: inherit; }
+    .num { font-variant-numeric: tabular-nums; }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 40px); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 8px; border: 1.5px solid transparent; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; transition: background .15s, border-color .15s, transform .1s; }
+    .btn:active { transform: scale(.98); }
+    .btn svg { width: 19px; height: 19px; }
+    .btn-a { background: var(--ambar); color: var(--azul); }
+    .btn-a:hover { background: var(--ambar-h); }
+    .btn-l { border-color: currentColor; background: transparent; }
+    .btn-z { background: var(--azul); color: #fff; }
+    .btn-z:hover { background: var(--azul-2); }
+    :focus-visible { outline: 3px solid var(--ambar); outline-offset: 2px; }
+
+    /* barra de la demo */
+    .demo-bar { background: #0a0a0a; color: #d4d4d8; font-family: Inter, system-ui, sans-serif; font-size: 13.5px; }
+    .demo-bar .wrap { display: flex; gap: 12px; align-items: center; min-height: 44px; flex-wrap: wrap; padding-top: 6px; padding-bottom: 6px; }
+    .demo-bar span { margin-right: auto; }
+    .demo-bar a { color: #fff; font-weight: 600; text-decoration: none; padding: 6px 12px; border-radius: 6px; border: 1px solid #3f3f46; }
+    .demo-bar a.ir { background: #e30613; border-color: #e30613; }
+
+    header.top { background: var(--azul); color: #fff; position: sticky; top: 0; z-index: 5; }
+    header.top .wrap { display: flex; align-items: center; gap: 24px; min-height: 68px; }
+    .marca { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: 'Barlow Condensed', sans-serif; font-size: 25px; font-weight: 700; letter-spacing: .01em; }
+    .marca svg { width: 34px; height: 34px; }
+    header nav { display: flex; gap: 22px; margin-left: auto; }
+    header nav a { text-decoration: none; font-weight: 600; color: #cfd8e1; }
+    header nav a:hover { color: #fff; }
+
+    .hero { background: var(--azul); color: #fff; padding: clamp(40px, 7vw, 88px) 0 clamp(48px, 8vw, 96px); }
+    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+    .hero h1 { font-size: clamp(42px, 6.4vw, 76px); font-weight: 700; }
+    .hero h1 em { font-style: normal; color: var(--ambar); }
+    .hero p { margin-top: 18px; font-size: clamp(17px, 1.6vw, 20px); color: #cfd8e1; max-width: 46ch; }
+    .hero .acc { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+    .hero .hechos { margin-top: 28px; display: flex; gap: 22px; flex-wrap: wrap; color: #cfd8e1; font-size: 15px; }
+    .hero .hechos b { color: #fff; }
+    .hero-fig { background: var(--azul-2); border-radius: 14px; padding: 28px; display: grid; gap: 16px; }
+    .hero-fig .fila { display: flex; gap: 14px; align-items: center; padding: 14px; background: rgba(255,255,255,.06); border-radius: 10px; }
+    .hero-fig .fila b { display: block; font-size: 19px; }
+    .hero-fig .fila span { color: #cfd8e1; font-size: 15px; }
+    .hero-fig .ill { flex: none; background: #fff; border-radius: 10px; padding: 6px; display: grid; }
+
+    section { padding: clamp(56px, 8vw, 100px) 0; }
+    .h2 { font-size: clamp(34px, 4.6vw, 52px); font-weight: 700; color: var(--azul); }
+    .sub { margin-top: 12px; color: var(--tinta-3); max-width: 60ch; }
+
+    .sistemas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 36px; }
+    .sis { border: 1.5px solid var(--linea); border-radius: var(--r); padding: 24px; display: grid; gap: 10px; align-content: start; }
+    .sis h3 { font-size: 30px; color: var(--azul); }
+    .sis .corto { font-weight: 700; color: var(--tinta-2); }
+    .sis p { color: var(--tinta-3); font-size: 16px; }
+    .sis ul { padding-left: 18px; color: var(--tinta-2); font-size: 15.5px; display: grid; gap: 4px; }
+
+    .arma { background: var(--fondo-2); }
+    .arma-g { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 24px; margin-top: 32px; align-items: start; }
+    .caja { background: #fff; border: 1px solid var(--linea); border-radius: var(--r); padding: 24px; }
+    .seg { display: inline-grid; grid-auto-flow: column; border: 1.5px solid var(--azul); border-radius: 8px; overflow: hidden; }
+    .seg button { min-height: 44px; padding: 0 22px; border: 0; background: #fff; color: var(--azul); font: inherit; font-weight: 700; cursor: pointer; }
+    .seg button + button { border-left: 1.5px solid var(--azul); }
+    .seg button[aria-pressed="true"] { background: var(--azul); color: #fff; }
+    .sis-desc { margin-top: 10px; color: var(--tinta-3); font-size: 15.5px; }
+    .cams { list-style: none; padding: 0; margin: 20px 0 12px; display: grid; gap: 10px; }
+    .cam { display: grid; grid-template-columns: minmax(0, 1.3fr) 150px 120px 44px; gap: 10px; align-items: end; padding: 12px; border: 1px solid var(--linea); border-radius: 8px; }
+    label.c { display: grid; gap: 4px; font-size: 13.5px; font-weight: 600; color: var(--tinta-2); }
+    input, select { font: inherit; font-size: 16px; min-height: 44px; padding: 0 12px; border: 1.5px solid #c5ccd3; border-radius: 7px; background: #fff; color: var(--tinta); width: 100%; }
+    input:focus, select:focus { border-color: var(--azul); outline: none; box-shadow: 0 0 0 3px rgba(242,169,0,.35); }
+    .quitar { min-height: 44px; border: 0; background: none; cursor: pointer; color: var(--tinta-3); border-radius: 7px; display: grid; place-items: center; }
+    .quitar:hover { background: var(--fondo-2); color: var(--tinta); }
+    .quitar svg { width: 20px; height: 20px; }
+    .mas { background: none; border: 1.5px dashed #b6bec7; border-radius: 8px; min-height: 46px; width: 100%; font: inherit; font-weight: 700; color: var(--azul); cursor: pointer; }
+    .mas:hover { border-color: var(--azul); }
+    .res h3 { font-size: 26px; color: var(--azul); }
+    .tot { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--linea); }
+    .tot b { font-size: 34px; font-family: 'Barlow Condensed', sans-serif; color: var(--azul); }
+    .res ul { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 6px; font-size: 15px; color: var(--tinta-2); }
+    .res ul li { display: flex; gap: 8px; }
+    .res ul li .num { min-width: 62px; color: var(--tinta-3); }
+    .aviso { font-size: 14.5px; color: var(--tinta-3); }
+    .aviso-m { padding: 10px 12px; background: #fff6df; border-radius: 7px; color: #6b4b00; font-size: 14.5px; margin: 8px 0; }
+    .pedir { display: grid; gap: 12px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--linea); }
+    .pedir .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .err { color: #b42318; font-size: 14.5px; font-weight: 600; }
+    .listo { display: grid; gap: 12px; }
+    .listo h3 { color: var(--ok); }
+    .listo .btn { width: 100%; }
+
+    .pasos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 32px; counter-reset: p; }
+    .paso { border-top: 3px solid var(--ambar); padding-top: 14px; }
+    .paso::before { counter-increment: p; content: counter(p); font-family: 'Barlow Condensed', sans-serif; font-size: 40px; font-weight: 700; color: var(--azul); }
+    .paso b { display: block; font-size: 19px; margin-top: 4px; }
+    .paso p { color: var(--tinta-3); font-size: 15.5px; margin-top: 4px; }
+
+    .contacto { background: var(--azul); color: #fff; }
+    .contacto .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center; }
+    .contacto .h2 { color: #fff; }
+    .contacto p { color: #cfd8e1; margin-top: 10px; }
+    .contacto dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin-top: 18px; color: #cfd8e1; font-size: 15.5px; }
+    .contacto dt { font-weight: 700; color: #fff; }
+    footer { background: #0a1a2b; color: #93a3b3; font-size: 14px; padding: 22px 0; }
+    footer .wrap { display: flex; gap: 12px; justify-content: space-between; flex-wrap: wrap; }
+
+    @media (max-width: 900px) {
+      header nav { display: none; }
+      .hero .wrap, .arma-g, .contacto .wrap { grid-template-columns: 1fr; }
+      .sistemas { grid-template-columns: 1fr; }
+      .pasos { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .demo-bar span { flex-basis: 100%; }
+      header.top .wrap { gap: 12px; }
+      header.top .btn { padding: 0 12px; font-size: 15px; }
+      .cam { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; }
+      .cam select { padding: 0 4px 0 8px; }
+      .cam label.c { white-space: nowrap; }
+      .cam label.c:first-child { grid-column: 1 / -1; }
+      .pedir .dos, .pasos { grid-template-columns: 1fr; }
+      .seg { display: grid; grid-auto-flow: column; width: 100%; }
+      .seg button { padding: 0 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-7KMKZ8F317"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-7KMKZ8F317');</script>
+</head>
+<body>
+  <div class="demo-bar">
+    <div class="wrap">
+      <span>Web de ejemplo de un negocio ficticio, hecha con SecurityLifeCam de LifeSystem Solution.</span>
+      <a href="index.html#planes">Planes del sistema</a>
+      <a class="ir" href="app.html">Ingresar al sistema</a>
+    </div>
+  </div>
+
+  <header class="top">
+    <div class="wrap">
+      <a class="marca" href="#">
+        <svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#f2a900"/><path d="M8 12h14l5 3.5v3L22 22H8z" fill="none" stroke="#0f2a44" stroke-width="2.6" stroke-linejoin="round"/><circle cx="22.5" cy="17" r="1.8" fill="#0f2a44"/><path d="M13 22v4M10 26h6" stroke="#0f2a44" stroke-width="2.6" stroke-linecap="round"/></svg>
+        Vigila Seguro
+      </a>
+      <nav aria-label="Secciones">
+        <a href="#sistemas">Sistemas</a>
+        <a href="#arma">Arma tu sistema</a>
+        <a href="#como">Cómo trabajamos</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+      <a class="btn btn-a" href="#arma">Pedir visita</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="h1">
+      <div class="wrap">
+        <div>
+          <h1 id="h1">Cámaras para tu casa o negocio, <em>con el precio antes de la visita.</em></h1>
+          <p>Instalamos sistemas WiFi, DVR y NVR en Lima. Arma tu sistema aquí, mira cuánto costaría y te visitamos para medir y confirmar.</p>
+          <div class="acc">
+            <a class="btn btn-a" href="#arma">Arma tu sistema</a>
+            <a class="btn btn-l" data-wsp href="#">Escribir por WhatsApp</a>
+          </div>
+          <div class="hechos"><span><b>Visita técnica</b> sin costo en Lima</span><span><b>Cotización</b> con cada material detallado</span></div>
+        </div>
+        <div class="hero-fig" id="hero-sis"></div>
+      </div>
+    </section>
+
+    <section id="sistemas" aria-labelledby="sis-t">
+      <div class="wrap">
+        <h2 class="h2" id="sis-t">¿Qué sistema te conviene?</h2>
+        <p class="sub">Te lo explicamos sin tecnicismos. Si no estás seguro, el técnico te recomienda uno en la visita.</p>
+        <div class="sistemas" id="sistemas-l"></div>
+      </div>
+    </section>
+
+    <section class="arma" id="arma" aria-labelledby="arma-t">
+      <div class="wrap">
+        <h2 class="h2" id="arma-t">Arma tu sistema</h2>
+        <p class="sub">Elige el tipo, nombra cada cámara y calcula a ojo los metros. Usamos las mismas reglas con las que cotizamos en la visita.</p>
+        <div class="arma-g">
+          <div class="caja">
+            <div class="seg" role="group" aria-label="Tipo de sistema" id="seg-sis">
+              <button type="button" data-s="wifi" aria-pressed="false">WiFi</button>
+              <button type="button" data-s="dvr" aria-pressed="true">DVR</button>
+              <button type="button" data-s="nvr" aria-pressed="false">NVR</button>
+            </div>
+            <p class="sis-desc" id="sis-desc"></p>
+            <ol class="cams" id="cams"></ol>
+            <button type="button" class="mas" id="mas">+ Agregar otra cámara</button>
+          </div>
+          <div class="caja res" id="res" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="como" aria-labelledby="como-t">
+      <div class="wrap">
+        <h2 class="h2" id="como-t">Cómo trabajamos</h2>
+        <div class="pasos">
+          <div class="paso"><b>Arma tu sistema</b><p>Aquí mismo, o cuéntanos por WhatsApp qué quieres vigilar.</p></div>
+          <div class="paso"><b>Te visitamos</b><p>El técnico mide cada recorrido y te da la cotización en el momento.</p></div>
+          <div class="paso"><b>Instalamos</b><p>Con adelanto del 50 %. Dejamos las cámaras funcionando en tu celular.</p></div>
+          <div class="paso"><b>Te acompañamos</b><p>Constancia de instalación y aviso para el mantenimiento.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="contacto" id="contacto" aria-labelledby="cont-t">
+      <div class="wrap">
+        <div>
+          <h2 class="h2" id="cont-t">¿Prefieres conversarlo?</h2>
+          <p>Escríbenos y te respondemos en horario de atención.</p>
+          <dl>
+            <dt>Dirección</dt><dd>Av. Ejemplo 123, Lima (ficticia)</dd>
+            <dt>Horario</dt><dd>Lunes a sábado, 9:00 a 19:00</dd>
+          </dl>
+        </div>
+        <a class="btn btn-a" data-wsp href="#">Escribir por WhatsApp</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap"><span>Vigila Seguro Instalaciones es un negocio ficticio. Precios de referencia de tiendas de Lima.</span><span>Web y sistema por LifeSystem Solution</span></div>
+  </footer>
+
+  <script src="js/icons.js?v=46"></script>
+  <script src="js/motor.js?v=46"></script>
+  <script src="js/store.js?v=46"></script>
+  <script src="js/seed.js?v=46"></script>
+  <script src="js/ui.js?v=46"></script>
+  <script>
+  /* Web del negocio: arma un sistema con el mismo motor del cotizador y deja el pedido como borrador en el sistema */
+  (function () {
+    const SC = window.SC, M = SC.motor, U = SC.ui, esc = U.esc;
+    const WSP = '51957111471';
+    const db = SC.store.init();
+    const R = db.ajustes.reglas;
+    const NOMBRES = ['Puerta principal', 'Sala', 'Patio', 'Cochera', 'Almacén', 'Caja', 'Pasadizo', 'Fachada'];
+    const cot = { sistema: 'dvr', resolucion: R.resolucionDefecto.dvr, memoria: R.wifi.memoria, diasGrabacion: R.grabacion.diasDefecto, canales: 0, audio: false, canalizacion: '', extras: [], descuentoPct: 0, notas: '',
+      camaras: [{ nombre: 'Puerta principal', lugar: 'exterior', metros: 15 }, { nombre: 'Sala', lugar: 'interior', metros: 10 }] };
+    let uid = 0;
+    const modelo = c => M.modeloPorDefecto(cot.sistema, c.lugar, R, cot.resolucion, false);
+    const wifi = () => cot.sistema === 'wifi';
+
+    function sistemasInfo() {
+      const extra = { wifi: ['Graba en una memoria dentro de la cámara', 'Solo necesita un tomacorriente cerca', 'Ideal para 1 a 3 cámaras'], dvr: ['Graba todo en una base con disco duro', 'Cable a cada cámara, muy estable', 'El más pedido para casas y bodegas'], nvr: ['Cámaras IP de mayor resolución', 'Detecta personas y avisa al celular', 'Para negocios que necesitan más detalle'] };
+      document.getElementById('sistemas-l').innerHTML = Object.keys(M.SISTEMAS).map(k => { const s = M.SISTEMAS[k];
+        return '<article class="sis">' + SC.illus(s.ill, 56) + '<h3>' + esc(s.nombre) + '</h3><span class="corto">' + esc(s.corto) + '</span><p>' + esc(s.desc) + '</p><ul>' + extra[k].map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></article>'; }).join('');
+      document.getElementById('hero-sis').innerHTML = Object.keys(M.SISTEMAS).map(k => { const s = M.SISTEMAS[k];
+        return '<div class="fila"><span class="ill">' + SC.illus(s.ill, 44) + '</span><span><b>' + esc(s.nombre) + '</b><span>' + esc(s.corto) + '</span></span></div>'; }).join('');
+    }
+
+    function pintarCams() {
+      document.getElementById('sis-desc').textContent = M.SISTEMAS[cot.sistema].desc;
+      document.getElementById('cams').innerHTML = cot.camaras.map((c, i) =>
+        '<li class="cam"><label class="c">Dónde va<input data-i="' + i + '" data-k="nombre" value="' + esc(c.nombre) + '" maxlength="40"></label>' +
+        '<label class="c">Lugar<select data-i="' + i + '" data-k="lugar"><option value="interior"' + (c.lugar === 'interior' ? ' selected' : '') + '>Interior</option><option value="exterior"' + (c.lugar === 'exterior' ? ' selected' : '') + '>Exterior</option></select></label>' +
+        '<label class="c">' + (wifi() ? 'Metros al enchufe' : 'Metros a la base') + '<input class="num" type="number" inputmode="decimal" min="0" max="' + (wifi() ? 30 : 150) + '" step="' + (wifi() ? 0.5 : 1) + '" data-i="' + i + '" data-k="metros" value="' + c.metros + '"></label>' +
+        '<button type="button" class="quitar" data-q="' + i + '" aria-label="Quitar ' + esc(c.nombre || 'cámara') + '"' + (cot.camaras.length < 2 ? ' disabled' : '') + '>' + SC.icon('x') + '</button></li>').join('');
+      document.getElementById('mas').hidden = cot.camaras.length >= 16;
+    }
+
+    let pedido = null;
+    function pintarRes() {
+      const el = document.getElementById('res');
+      if (pedido) {
+        el.innerHTML = '<div class="listo"><h3>Recibimos tu pedido</h3><p>Tu número es <b class="num">' + esc(pedido.num) + '</b>. Te escribiremos al <b class="num">' + esc(pedido.cliente.telefono) + '</b> para coordinar la visita.</p>' +
+          '<p class="aviso">En la demo el pedido se guarda en este navegador y aparece en el sistema como borrador, con tus cámaras ya cargadas.</p>' +
+          '<a class="btn btn-z" href="app.html?demo=tecnico#/doc?id=' + pedido.id + '">Ver cómo le llega al técnico</a><button type="button" class="btn btn-l" id="otro">Armar otro sistema</button></div>';
+        document.getElementById('otro').onclick = () => { pedido = null; pintarRes(); };
+        return;
+      }
+      cot.camaras.forEach(c => { c.modelo = modelo(c); c.metros = Number(c.metros) || 0; });
+      const r = M.calcular(cot, db);
+      const equipos = r.lineas.filter(l => l.grupo === 'equipos').slice(0, 4);
+      const malo = r.avisos.find(a => a.nivel === 'bad');
+      el.innerHTML = '<h3>Precio de referencia</h3>' +
+        '<div class="tot"><span>' + U.plural(cot.camaras.length, 'cámara') + ' ' + esc(M.SISTEMAS[cot.sistema].nombre) + ', con IGV</span><b class="num">' + U.soles(r.t.total) + '</b></div>' +
+        (malo ? '<p class="aviso-m">' + esc(malo.texto) + '</p>' : '') +
+        '<ul>' + equipos.map(l => '<li><span class="num">' + U.num(l.cant) + ' ' + esc(U.unidad(l.und, l.cant)) + '</span><span>' + esc(l.desc) + '</span></li>').join('') + '</ul>' +
+        '<p class="aviso">Incluye equipos, cable, accesorios e instalación (' + U.plural(r.lineas.length, 'línea') + ' en la cotización). El precio final se confirma al medir en la visita.</p>' +
+        '<form class="pedir" novalidate><b>Pide la visita técnica</b>' +
+        '<label class="c">Tu nombre o el de tu negocio<input name="nombre" autocomplete="name" required maxlength="60"></label>' +
+        '<div class="dos"><label class="c">Celular<input name="telefono" type="tel" inputmode="tel" autocomplete="tel" required placeholder="9XX XXX XXX"></label>' +
+        '<label class="c">Distrito<input name="distrito" required maxlength="40" placeholder="Ej.: Comas"></label></div>' +
+        '<label class="c">Dirección <small>(opcional)</small><input name="direccion" autocomplete="street-address" maxlength="80"></label>' +
+        '<p class="err" role="alert" hidden></p><button class="btn btn-a" type="submit">Pedir visita técnica</button></form>';
+      el.querySelector('form').onsubmit = pedir;
+    }
+
+    function pedir(e) {
+      e.preventDefault();
+      const f = e.target, d = Object.fromEntries(new FormData(f));
+      Object.keys(d).forEach(k => { d[k] = String(d[k]).trim(); });
+      const err = f.querySelector('.err');
+      const tel = d.telefono.replace(/\D/g, '');
+      const falla = !d.nombre ? ['nombre', 'Escribe tu nombre o el de tu negocio.'] : !/^9\d{8}$/.test(tel) ? ['telefono', 'Escribe un celular de 9 dígitos que empiece con 9.'] : !d.distrito ? ['distrito', 'Escribe tu distrito para programar la visita.'] : null;
+      f.querySelectorAll('input').forEach(i => i.removeAttribute('aria-invalid'));
+      if (falla) { err.textContent = falla[1]; err.hidden = false; const i = f.elements[falla[0]]; i.setAttribute('aria-invalid', 'true'); i.focus(); return; }
+      const sdb = SC.store.init();
+      const ahora = Date.now();
+      const datos = JSON.parse(JSON.stringify(Object.assign({}, cot, {
+        cliente: { nombre: d.nombre, contacto: '', telefono: tel.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3'), distrito: d.distrito, direccion: d.direccion },
+        camaras: cot.camaras.map((c, i) => ({ id: 'w' + ahora.toString(36) + i, nombre: c.nombre.trim() || 'Cámara ' + (i + 1), lugar: c.lugar, metros: Number(c.metros) || 0, senal: 'buena', altura: false, modelo: modelo(c) })),
+        notas: 'Pedido desde la web. Los metros los estimó el cliente: medir en la visita.'
+      })));
+      const c = Object.assign({ id: 'q' + ahora.toString(36) + 'w', num: SC.store.nextNum(), creado: ahora, actualizado: ahora, estado: 'borrador', tecnico: 'U1', origen: 'web' }, datos);
+      c.total = M.calcular(c, sdb).t.total;
+      sdb.cotizaciones.unshift(c);
+      SC.store.log('Pedido desde la web', c.num + ' · ' + c.cliente.nombre + ' · ' + U.soles(c.total));
+      SC.store.save();
+      pedido = c;
+      pintarRes();
+      document.getElementById('res').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function init() {
+      sistemasInfo();
+      pintarCams(); pintarRes();
+      const msg = encodeURIComponent('Hola, quiero cotizar cámaras de seguridad.');
+      document.querySelectorAll('[data-wsp]').forEach(a => { a.href = 'https://wa.me/' + WSP + '?text=' + msg; a.target = '_blank'; a.rel = 'noopener'; });
+      document.getElementById('seg-sis').onclick = e => {
+        const b = e.target.closest('[data-s]');
+        if (!b || b.dataset.s === cot.sistema) return;
+        const antes = cot.sistema;
+        cot.sistema = b.dataset.s;
+        cot.resolucion = R.resolucionDefecto[cot.sistema];
+        if (cot.sistema === 'wifi') cot.camaras.forEach(c => { c.metros = 2; });
+        else if (antes === 'wifi') cot.camaras.forEach(c => { c.metros = 12; });
+        document.querySelectorAll('#seg-sis [data-s]').forEach(x => x.setAttribute('aria-pressed', x === b));
+        pedido = null; pintarCams(); pintarRes();
+      };
+      const cams = document.getElementById('cams');
+      cams.addEventListener('input', e => {
+        const t = e.target; if (!t.dataset.k) return;
+        cot.camaras[Number(t.dataset.i)][t.dataset.k] = t.dataset.k === 'metros' ? Math.max(0, Number(t.value) || 0) : t.value;
+        if (!pedido) pintarRes();
+      });
+      cams.addEventListener('click', e => {
+        const q = e.target.closest('[data-q]'); if (!q) return;
+        cot.camaras.splice(Number(q.dataset.q), 1); pintarCams(); if (!pedido) pintarRes();
+      });
+      document.getElementById('mas').onclick = () => {
+        const usados = cot.camaras.map(c => c.nombre);
+        cot.camaras.push({ nombre: NOMBRES.find(n => !usados.includes(n)) || 'Cámara ' + (cot.camaras.length + 1), lugar: 'interior', metros: wifi() ? 2 : 12, id: 'n' + (uid++) });
+        pintarCams(); if (!pedido) pintarRes();
+        const ins = cams.querySelectorAll('input[data-k="nombre"]'); ins[ins.length - 1].focus();
+      };
+    }
+    document.addEventListener('DOMContentLoaded', init);
+  })();
+  </script>
+</body>
+</html>

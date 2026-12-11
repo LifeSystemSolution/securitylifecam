@@ -2,8 +2,9 @@
 
 Cotizador para instaladores de cámaras en Perú. El técnico elige el sistema (WiFi, DVR o NVR), escribe los metros de cada cámara y obtiene al instante los materiales, la mano de obra, el total con IGV y los términos que corresponden. Cada línea explica por qué está ahí.
 
-- `index.html`: presentación para el dueño de un negocio de instalación, con un widget que usa el mismo motor del sistema.
-- `app.html`: el sistema.
+- `index.html`: presentación y **planes** (Básico, Control, Completo y «Arma tu plan»), con un widget que usa el mismo motor del sistema.
+- `web.html`: web de ejemplo del negocio ficticio *Vigila Seguro*. El cliente arma su sistema, ve un precio de referencia y pide la visita; el pedido entra al sistema como **borrador** con sus cámaras. Tiene el botón **Ingresar al sistema**.
+- `app.html`: el sistema interno por rol, o con cuenta real (correo y contraseña).
 
 ## Accesos por rol
 
@@ -12,6 +13,18 @@ Cotizador para instaladores de cámaras en Perú. El técnico elige el sistema (
 | `app.html?demo=tecnico` | Kevin, técnico instalador | Cotizar, cotizaciones y catálogo con precio de venta. No ve costos ni ganancia. |
 | `app.html?demo=dueno` | Rocío, dueña | Inicio, cotizar, cotizaciones, catálogo con costos, reportes y ajustes. |
 | `app.html` | — | Pantalla para elegir el rol. |
+
+## Planes
+
+Definidos en `js/planes.js`. `app.html?plan=basico|control|completo` o `app.html?plan=custom&mods=cotizar,cotizaciones,...`.
+
+| Plan | Módulos |
+|---|---|
+| Básico | Cotizador en la visita, cotización para el cliente (fijos), catálogo de precios |
+| Control | + agenda de instalaciones, clientes, inicio de la dueña |
+| Completo | + materiales y stock, reportes |
+
+Los módulos fuera del plan se ven con candado y explican qué hacen. **Los planes solo limitan el demo:** quien entra con su cuenta (correo y contraseña) ve todo.
 
 ## Enlaces para presentar
 
@@ -91,9 +104,9 @@ Además del demo, la app funciona con cuenta y base de datos en la nube:
 ## Estructura
 
 ```
-index.html, app.html
+index.html, web.html, app.html
 css/   base.css (marca, tema oscuro, botones) · app.css (sistema) · landing.css (presentación)
-js/    icons.js → motor.js → store.js → seed.js → ui.js → cotizar.js → cotizaciones.js → inicio.js → catalogo.js → reportes.js → ajustes.js → app.js
+js/    icons.js → planes.js → motor.js → store.js → seed.js → ui.js → cotizar.js → cotizaciones.js → inicio.js → catalogo.js → reportes.js → ajustes.js → app.js
        nube.js (cuenta real: Neon Auth + Data API) · landing.js (solo index.html)
 img/capturas/   capturas reales a 1440×900 (Chrome sin interfaz)
 ```
@@ -106,4 +119,4 @@ python -m http.server 8778
 
 Luego abre `http://localhost:8778`.
 
-**Al cambiar archivos**: sube `?v=N` en todos los CSS y JS de `index.html` y `app.html` (versión actual: 23), para que el navegador y GitHub Pages no sirvan la versión vieja. Si cambias la forma de los datos, sube también `SCHEMA` en `js/store.js`.
+**Al cambiar archivos**: sube `?v=N` en todos los CSS y JS de `index.html`, `web.html` y `app.html` (versión actual: 46), para que el navegador y GitHub Pages no sirvan la versión vieja. Si cambias la forma de los datos, sube también `SCHEMA` en `js/store.js`.

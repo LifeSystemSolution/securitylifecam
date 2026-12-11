@@ -695,3 +695,16 @@ details[open] > summary .l-desc { color: var(--ink); }
   .hoja { border: 0; box-shadow: none; padding: 0; max-width: none; }
   .h-tabla tr { break-inside: avoid; }
 }
+
+/* Planes del demo */
+.top-plan { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); text-decoration: none; padding: 6px 10px; border: 1px solid var(--line-2, var(--line)); border-radius: 99px; white-space: nowrap; }
+.top-plan[hidden] { display: none; }
+.top-plan:hover { border-color: var(--ink); color: var(--ink); }
+.top-plan svg { width: 16px; height: 16px; color: var(--brand); }
+.nav a.bloq { opacity: .55; }
+.nav a.bloq svg:last-child { margin-left: auto; width: 14px; height: 14px; }
+.mas-menu a svg + svg { margin-left: auto; width: 14px; height: 14px; opacity: .6; }
+.bloqueo { max-width: 560px; margin: 40px auto; display: grid; gap: 12px; justify-items: start; }
+.bloqueo > svg { width: 36px; height: 36px; color: var(--brand); }
+.bloqueo h2 { font-size: 24px; }
+@media (max-width: 640px) { .top-plan span { display: none; } }

@@ -9,6 +9,10 @@
     dueno: { usuario: 'U2', etiqueta: 'Dueña', nav: ['inicio', 'cotizar', 'cotizaciones', 'instalaciones', 'clientes', 'materiales', 'catalogo', 'reportes', 'ajustes'], extra: ['doc'], inicio: 'inicio' }
   };
   SC.ROLES = ROLES;
+  SC.plan = SC.planes.planActual();
+  /* Los planes solo limitan el demo: con cuenta real (correo y contraseña) se ve todo */
+  const habilitada = v => { if (SC.sesion && SC.sesion.nube) return true; const m = SC.planes.VISTA_MOD[v]; return !m || SC.plan.mods.includes(m); };
+  SC.tieneModulo = m => (SC.sesion && SC.sesion.nube) || SC.plan.mods.includes(m);
 
   function tema(t) {
     if (t) localStorage.setItem('slc-tema', t);
@@ -48,7 +52,7 @@
     document.getElementById('btn-salir').textContent = s && s.nube ? 'Cerrar sesión' : 'Cambiar de rol';
   }
 
-  function puede(vista) { const r = SC.sesion && ROLES[SC.sesion.rol]; return !!r && (r.nav.includes(vista) || r.extra.includes(vista)); }
+  function puede(vista) { const r = SC.sesion && ROLES[SC.sesion.rol]; return !!r && (r.nav.includes(vista) || r.extra.includes(vista)) && habilitada(vista); }
   SC.puede = puede;
 
   function pintarNav() {
@@ -56,23 +60,27 @@
     document.getElementById('nav').innerHTML = r.nav.map(v => {
       const d = SC.vistas[v];
       if (!d) return '';
-      const badge = d.badge ? d.badge() : 0;
-      return '<a href="#/' + v + '" data-v="' + v + '">' + icon(d.icono) + '<span>' + esc(d.menu || d.titulo) + '</span>' + (badge ? '<em class="num" aria-label="' + badge + ' pendientes">' + badge + '</em>' : '') + '</a>';
+      const bloq = !habilitada(v);
+      const badge = !bloq && d.badge ? d.badge() : 0;
+      return '<a href="#/' + v + '" data-v="' + v + '"' + (bloq ? ' class="bloq" title="Disponible en el plan ' + esc(SC.planes.planDe(SC.planes.VISTA_MOD[v]).nombre) + '"' : '') + '>' + icon(d.icono) + '<span>' + esc(d.menu || d.titulo) + '</span>' + (bloq ? icon('lock') : badge ? '<em class="num" aria-label="' + badge + ' pendientes">' + badge + '</em>' : '') + '</a>';
     }).join('');
     const tb = document.getElementById('tabbar');
-    const prim = r.nav.slice(0, 4);
+    const prim = r.nav.filter(habilitada).slice(0, 4);
     tb.innerHTML = prim.map(v => { const d = SC.vistas[v]; return '<a href="#/' + v + '" data-v="' + v + '">' + icon(d.icono) + '<span>' + esc(d.corto || d.menu || d.titulo) + '</span></a>'; }).join('') +
       '<button type="button" id="tab-mas">' + icon('menu') + '<span>Más</span></button>';
     document.getElementById('tab-mas').onclick = abrirMas;
     const u = SC.sesion;
+    const pill = document.getElementById('plan-pill');
+    pill.hidden = !!u.nube;
+    if (!u.nube) pill.innerHTML = icon('box') + '<span>Plan ' + esc(SC.plan.nombre) + '</span>';
     document.getElementById('side-user').innerHTML = SC.ui.avatar(u.nombre) + '<div><b>' + esc(SC.ui.nombreCorto(u.nombre)) + '</b><span>' + esc(u.cargo) + '</span></div>';
   }
 
   function abrirMas() {
     const r = ROLES[SC.sesion.rol];
     const p = SC.ui.panel('<div class="panel-h"><h2>Menú</h2><button class="btn btn-ghost btn-icon" data-close aria-label="Cerrar">' + icon('x') + '</button></div><div class="panel-c mas-menu">' +
-      r.nav.map(v => { const d = SC.vistas[v]; return '<a href="#/' + v + '" data-close>' + icon(d.icono) + esc(d.menu || d.titulo) + '</a>'; }).join('') +
-      '<hr><a href="#" data-cambiar>' + icon('swap') + (SC.sesion.nube ? 'Cerrar sesión' : 'Cambiar de rol') + '</a><a href="index.html">' + icon('arrowL') + 'Volver a la presentación</a></div>');
+      r.nav.map(v => { const d = SC.vistas[v]; return '<a href="#/' + v + '" data-close>' + icon(d.icono) + esc(d.menu || d.titulo) + (habilitada(v) ? '' : icon('lock')) + '</a>'; }).join('') +
+      '<hr><a href="#" data-cambiar>' + icon('swap') + (SC.sesion.nube ? 'Cerrar sesión' : 'Cambiar de rol') + '</a><a href="web.html">' + icon('arrowL') + 'Ver la web del negocio</a><a href="index.html#planes">' + icon('box') + 'Ver los planes</a></div>');
     p.querySelector('[data-cambiar]').onclick = e => { e.preventDefault(); SC.ui.cerrarPanel(); salir(); };
   }
 
@@ -83,11 +91,23 @@
   }
   SC.ir = (v, params) => { location.hash = '#/' + v + (params ? '?' + new URLSearchParams(params) : ''); };
 
+  /* Módulo fuera del plan (solo en el demo): qué hace y cómo probarlo */
+  function renderBloqueada(el, v) {
+    const m = SC.planes.VISTA_MOD[v], mod = SC.planes.MODULOS[m], plan = SC.planes.planDe(m);
+    const claveP = Object.keys(SC.planes.PLANES).find(k => SC.planes.PLANES[k] === plan);
+    const msg = encodeURIComponent('Hola, quiero cotizar SecurityLifeCam con el módulo "' + mod.nombre + '".');
+    el.innerHTML = '<div class="bloqueo">' + icon('lock') + '<h2>' + esc(mod.nombre) + ' no está en tu plan</h2><p>' + esc(mod.desc) + '</p><p class="muted">Viene desde el plan <b>' + esc(plan.nombre) + '</b>. Puedes probarlo ahora sin perder nada.</p>' +
+      '<div class="fila"><a class="btn btn-primary" href="app.html?plan=' + claveP + '&demo=' + SC.sesion.rol + '#/' + v + '">Probar con plan ' + esc(plan.nombre) + '</a>' +
+      '<a class="btn btn-line" target="_blank" rel="noopener" href="https://wa.me/' + SC.planes.WHATSAPP + '?text=' + msg + '">Cotizar por WhatsApp</a></div></div>';
+  }
+
   function render() {
     if (!SC.sesion) return;
     SC.ui.cerrarPanel();
     let { vista, params } = ruta();
-    if (!puede(vista)) { vista = ROLES[SC.sesion.rol].inicio; history.replaceState(null, '', location.pathname + location.search + '#/' + vista); params = new URLSearchParams(); }
+    const R = ROLES[SC.sesion.rol];
+    const bloqueada = (R.nav.includes(vista) || R.extra.includes(vista)) && !habilitada(vista);
+    if (!puede(vista) && !bloqueada) { vista = habilitada(R.inicio) ? R.inicio : R.nav.find(habilitada); history.replaceState(null, '', location.pathname + location.search + '#/' + vista); params = new URLSearchParams(); }
     const def = SC.vistas[vista];
     document.getElementById('titulo').textContent = def.titulo;
     document.title = def.titulo + ' · SecurityLifeCam';
@@ -99,7 +119,7 @@
     viejo.replaceWith(el);
     el.className = 'vista v-' + vista;
     document.body.dataset.vista = vista;
-    def.render(el, params);
+    if (bloqueada) renderBloqueada(el, vista); else def.render(el, params);
     window.scrollTo(0, 0);
   }
   SC.refrescar = () => { pintarNav(); render(); };
@@ -279,7 +299,8 @@
     document.getElementById('selector').hidden = true;
     document.body.classList.remove('en-selector');
     pintarNav();
-    if (!location.hash) location.hash = '#/' + ROLES[rol].inicio; else render();
+    const R = ROLES[rol], ini = habilitada(R.inicio) ? R.inicio : R.nav.find(habilitada);
+    if (!location.hash) location.hash = '#/' + ini; else render();
   }
 
   function atajos(e) {
